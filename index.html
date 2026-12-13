@@ -104,18 +104,13 @@
 </head>
 <body class="relative flex flex-col items-center justify-between min-h-screen p-4 sm:p-6">
 
-    <!-- AUDIO BACKSOUND -->
-    <audio id="bg-music" loop preload="auto">
+    <!-- AUDIO BACKSOUND LOOP TERUS -->
+    <audio id="bg-music" loop autoplay preload="auto">
         <source src="sound.mp3" type="audio/mpeg">
     </audio>
 
     <!-- LIVE TOAST NOTIFIKASI UCAPAN MASUK -->
-    <div id="live-toast-container" class="fixed top-16 inset-x-0 z-50 flex flex-col items-center px-4 pointer-events-none space-y-2"></div>
-
-    <!-- FLOATING MUSIC CONTROL BUTTON -->
-    <button id="music-toggle" onclick="toggleMusic()" class="fixed top-4 right-4 z-40 glass w-11 h-11 rounded-full shadow-lg flex items-center justify-center text-rose-600 hover:scale-110 transition border border-rose-200" title="Putar / Jeda Musik">
-        <span id="music-icon" class="text-lg">🔇</span>
-    </button>
+    <div id="live-toast-container" class="fixed top-6 inset-x-0 z-50 flex flex-col items-center px-4 pointer-events-none space-y-2"></div>
 
     <!-- FLOATING BACKGROUND ELEMENTS -->
     <div class="heart-bg" id="heartBg"></div>
@@ -365,11 +360,11 @@
         const wishChannel = new BroadcastChannel("nadilla_17th_wish_channel");
 
         let isAuthenticated = sessionStorage.getItem(AUTH_KEY) === "true";
-        let isMusicPlaying = false;
         let knownWishIds = new Set();
         let lastRenderedSignature = null;
         let audioCtx = null;
         const bgMusic = document.getElementById('bg-music');
+        bgMusic.loop = true;
 
         const magicWords = [
             "🎂 Yaumul Milad, Nadilla sayang! Barakallah fii umrik, semoga Allah selalu menjaga setiap langkahmu di usia 17 tahun ini. 🤲❤️",
@@ -386,6 +381,24 @@
             "🎉 Sekali lagi: Happy Birthday & Yaumul Milad ke-17, Nadilla! I love you more than words can say! ❤️🎂🎆"
         ];
         let magicIndex = 0;
+
+        // PASTIKAN BACKSOUND TERUS MENYALA LOOP
+        function ensureMusicPlaying() {
+            bgMusic.loop = true;
+            if (bgMusic.paused) {
+                bgMusic.play().catch(() => {});
+            }
+        }
+
+        // Jaga agar backsound tetap menyala saat selesai atau ada klik pertama di halaman
+        bgMusic.addEventListener("ended", () => {
+            bgMusic.currentTime = 0;
+            bgMusic.play().catch(() => {});
+        });
+
+        document.addEventListener("click", () => {
+            ensureMusicPlaying();
+        }, { once: false });
 
         // EFEK SUARA KEMBANG API BERHAMBURAN (WEB AUDIO API)
         function getAudioContext() {
@@ -407,7 +420,6 @@
 
             const startTime = ctx.currentTime + delaySec;
 
-            // 1. Suara ledakan kembang api (filtered noise burst + pitch drop)
             const duration = 0.75;
             const bufferSize = Math.floor(ctx.sampleRate * duration);
             const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -436,7 +448,6 @@
             whiteNoise.start(startTime);
             whiteNoise.stop(startTime + duration);
 
-            // 2. Suara percikan / gemerincing kembang api berhamburan (crackles)
             const sparkleCount = 12;
             for (let s = 0; s < sparkleCount; s++) {
                 const sTime = startTime + 0.08 + Math.random() * 0.55;
@@ -466,11 +477,9 @@
             playSingleFireworkSound(1.12);
         }
 
-        // KEMBANG API BERHAMBURAN DI SELURUH LAYAR
         function launchHeavyFireworks() {
             const colors = ['#f43f5e', '#ec4899', '#f59e0b', '#fbbf24', '#a855f7', '#38bdf8', '#ffffff'];
 
-            // Ledakan awal merata dari kiri, tengah, kanan
             confetti({
                 particleCount: 120,
                 spread: 110,
@@ -495,7 +504,6 @@
                 colors
             });
 
-            // Gelombang kembang api berhamburan di berbagai titik selama ~1.6 detik
             const burstTimes = [220, 480, 780, 1120, 1450];
             burstTimes.forEach((ms) => {
                 setTimeout(() => {
@@ -517,6 +525,7 @@
         }
 
         function triggerFireworksCelebration() {
+            ensureMusicPlaying();
             playFireworksBarrageSound();
             launchHeavyFireworks();
 
@@ -540,7 +549,7 @@
                 isAuthenticated = true;
                 sessionStorage.setItem(AUTH_KEY, "true");
                 getAudioContext();
-                playMusic();
+                ensureMusicPlaying();
                 showDashboard();
                 launchHeavyFireworks();
                 playFireworksBarrageSound();
@@ -705,6 +714,7 @@
         }, 1500);
 
         function nextMagicWord() {
+            ensureMusicPlaying();
             const box = document.getElementById('magic-word-box');
             const textEl = document.getElementById('magic-word-text');
             const counterEl = document.getElementById('magic-word-counter');
@@ -725,26 +735,6 @@
                 spread: 65,
                 origin: { y: 0.7 }
             });
-        }
-
-        function playMusic() {
-            bgMusic.play().then(() => {
-                isMusicPlaying = true;
-                document.getElementById('music-icon').innerText = '🔊';
-            }).catch(() => {
-                isMusicPlaying = false;
-                document.getElementById('music-icon').innerText = '🔇';
-            });
-        }
-
-        function toggleMusic() {
-            if (isMusicPlaying) {
-                bgMusic.pause();
-                isMusicPlaying = false;
-                document.getElementById('music-icon').innerText = '🔇';
-            } else {
-                playMusic();
-            }
         }
 
         function createFloatingElements() {
@@ -776,6 +766,7 @@
         }
 
         window.onload = function() {
+            ensureMusicPlaying();
             updateDaysCounter();
             renderWishesFeed(false, true);
             if (isAuthenticated) {
@@ -784,6 +775,7 @@
         };
 
         function openModal(type) {
+            ensureMusicPlaying();
             const container = document.getElementById('modal-container');
             const content = document.getElementById('modal-content');
             container.style.display = 'flex';
