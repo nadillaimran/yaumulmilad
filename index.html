@@ -76,11 +76,11 @@
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         .toast-slide {
-            animation: toastSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: toastSlide 0.35s ease-out forwards;
         }
         @keyframes toastSlide {
-            0% { opacity: 0; transform: translateY(-24px) scale(0.92); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+            0% { opacity: 0; transform: translateY(-18px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
         .sparkle-border {
             position: relative;
@@ -174,17 +174,25 @@
         <!-- SCREEN 2: MAIN BIRTHDAY & LOVE DASHBOARD -->
         <div id="screen-game" class="hidden flex-col space-y-4 my-auto pb-4">
 
-            <!-- PANEL NOTIFIKASI UCAPAN MASUK TERUS (LIVE FEED) -->
-            <div class="glass sparkle-border rounded-3xl p-4 shadow-xl border border-rose-200 pop-in">
-                <div class="flex items-center justify-between mb-2.5">
+            <!-- PANEL NOTIFIKASI UCAPAN MASUK (NETAP & ANTI KEDIP) -->
+            <div class="glass sparkle-border rounded-3xl p-4 shadow-xl border border-rose-200">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
                     <div class="flex items-center gap-2">
-                        <span class="relative flex h-2.5 w-2.5">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                        </span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block"></span>
                         <h3 class="text-xs sm:text-sm font-extrabold text-rose-900 uppercase tracking-wide">Notifikasi Ucapan Masuk</h3>
                     </div>
-                    <span id="wishes-badge" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">0 Ucapan</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="wishes-badge" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">0 Ucapan</span>
+                        <button
+                            id="btn-clear-wishes"
+                            type="button"
+                            onclick="clearAllWishes()"
+                            class="px-2.5 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-extrabold border border-rose-200 transition active:scale-95"
+                            title="Bersihkan semua ucapan"
+                        >
+                            🗑️ Bersihkan
+                        </button>
+                    </div>
                 </div>
 
                 <div id="wishes-feed" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
@@ -194,13 +202,13 @@
                 </div>
 
                 <div class="mt-3 pt-2.5 border-t border-rose-100 flex items-center justify-between text-[11px]">
-                    <span class="text-rose-500 font-medium">🔄 Auto-update aktif</span>
+                    <span class="text-rose-500 font-medium">✓ Sinkronisasi otomatis aktif</span>
                     <a href="orang.html" class="font-bold text-rose-600 hover:underline">Buka Form Ucapan (orang.html) →</a>
                 </div>
             </div>
 
             <!-- BANNER UCAPAN UTAMA (YAUMUL MILAD & HAPPY BIRTHDAY) -->
-            <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center relative overflow-hidden pop-in">
+            <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center relative overflow-hidden">
                 <div class="flex justify-center gap-2 mb-3">
                     <span class="px-2.5 py-1 bg-rose-100 text-rose-700 rounded-full text-[10px] font-extrabold uppercase tracking-wider">✨ Yaumul Milad</span>
                     <span class="px-2.5 py-1 bg-pink-100 text-pink-700 rounded-full text-[10px] font-extrabold uppercase tracking-wider">🎂 Happy Birthday</span>
@@ -251,10 +259,10 @@
             </div>
 
             <!-- KARTU KEJUTAN KUE ULANG TAHUN (1:1) -->
-            <div class="glass rounded-3xl p-4 shadow-lg border border-rose-200 flex items-center gap-4 pop-in">
+            <div class="glass rounded-3xl p-4 shadow-lg border border-rose-200 flex items-center gap-4">
                 <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-2xl overflow-hidden border-2 border-rose-300 shadow-md aspect-square relative">
                     <img src="kue.png" alt="Kue Ulang Tahun Nadilla" class="w-full h-full object-cover">
-                    <span class="absolute top-1 right-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full animate-pulse">OTW 🛵</span>
+                    <span class="absolute top-1 right-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">OTW 🛵</span>
                 </div>
                 <div class="flex-1">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">Special Delivery 🎁</span>
@@ -266,7 +274,7 @@
             </div>
 
             <!-- TOMBOL INTERAKTIF: PENCET MUNCUL KATA-KATA BERBEDA -->
-            <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center pop-in">
+            <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center">
                 <div class="text-[11px] font-extrabold uppercase tracking-widest text-rose-500 mb-1">💌 Kotak Pesan Kejutan</div>
                 <h3 class="text-base sm:text-lg font-extrabold text-rose-900 mb-3">Pencet Tombolnya, Ada Kata Spesial Buat Kamu!</h3>
                 
@@ -352,14 +360,15 @@
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
-        const NADILLA_PASS = "15072025";
-        const AUTH_KEY = "nadilla_auth_15072025";
+        const NADILLA_PASS = "15072026";
+        const AUTH_KEY = "nadilla_auth_15072026";
         const WISHES_KEY = "nadilla_17th_wishes_v1";
         const wishChannel = new BroadcastChannel("nadilla_17th_wish_channel");
 
         let isAuthenticated = sessionStorage.getItem(AUTH_KEY) === "true";
         let isMusicPlaying = false;
         let knownWishIds = new Set();
+        let lastRenderedSignature = null;
         const bgMusic = document.getElementById('bg-music');
 
         const magicWords = [
@@ -419,7 +428,7 @@
             document.getElementById('screen-game').classList.remove('hidden');
             document.getElementById('screen-game').classList.add('flex');
             updateDaysCounter();
-            renderWishesFeed(false);
+            renderWishesFeed(false, true);
         }
 
         function getWishes() {
@@ -430,6 +439,18 @@
             } catch (_) {
                 return [];
             }
+        }
+
+        function clearAllWishes() {
+            const wishes = getWishes();
+            if (wishes.length === 0) return;
+            if (!confirm("Hapus semua ucapan yang masuk?")) return;
+
+            localStorage.setItem(WISHES_KEY, JSON.stringify([]));
+            knownWishIds.clear();
+            lastRenderedSignature = "[]";
+            wishChannel.postMessage({ type: "WISHES_CLEARED" });
+            renderWishesFeed(false, true);
         }
 
         function escapeHtml(text) {
@@ -454,23 +475,35 @@
             `;
             container.appendChild(toast);
 
-            confetti({ particleCount: 40, spread: 60, origin: { y: 0.25 } });
+            confetti({ particleCount: 35, spread: 55, origin: { y: 0.25 } });
 
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-12px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 4500);
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 4000);
         }
 
-        function renderWishesFeed(notifyNew = true) {
+        function renderWishesFeed(notifyNew = true, forceRender = false) {
             const wishes = getWishes();
+            const signature = JSON.stringify(wishes.map((w) => w.id));
+
+            if (!forceRender && signature === lastRenderedSignature) {
+                return;
+            }
+            lastRenderedSignature = signature;
+
             const feedEl = document.getElementById('wishes-feed');
             const badgeEl = document.getElementById('wishes-badge');
+            const clearBtn = document.getElementById('btn-clear-wishes');
 
             if (badgeEl) {
                 badgeEl.innerText = `${wishes.length} Ucapan`;
+            }
+            if (clearBtn) {
+                clearBtn.classList.toggle('opacity-40', wishes.length === 0);
+                clearBtn.disabled = wishes.length === 0;
             }
 
             if (notifyNew && isAuthenticated) {
@@ -481,6 +514,7 @@
                     }
                 });
             } else {
+                knownWishIds.clear();
                 wishes.forEach((w) => {
                     if (w.id) knownWishIds.add(w.id);
                 });
@@ -497,8 +531,8 @@
                 return;
             }
 
-            feedEl.innerHTML = wishes.map((w, idx) => `
-                <div class="${idx === 0 ? 'pop-in bg-rose-50/95 border-rose-300' : 'bg-white/85 border-rose-100'} rounded-2xl p-3 border shadow-sm">
+            feedEl.innerHTML = wishes.map((w) => `
+                <div class="bg-white/90 border border-rose-200/80 rounded-2xl p-3 shadow-sm">
                     <div class="flex items-center justify-between gap-2 mb-1">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="text-xs font-extrabold text-rose-900">💌 ${escapeHtml(w.sender)}</span>
@@ -511,22 +545,25 @@
             `).join('');
         }
 
-        // Dengarkan update real-time dari tab lain & polling storage agar selalu update terus
         wishChannel.onmessage = (event) => {
-            if (event.data && event.data.type === "NEW_WISH") {
-                renderWishesFeed(true);
+            if (!event.data) return;
+            if (event.data.type === "NEW_WISH") {
+                renderWishesFeed(true, false);
+            } else if (event.data.type === "WISHES_CLEARED") {
+                knownWishIds.clear();
+                renderWishesFeed(false, true);
             }
         };
 
         window.addEventListener("storage", (event) => {
             if (event.key === WISHES_KEY) {
-                renderWishesFeed(true);
+                renderWishesFeed(true, false);
             }
         });
 
         setInterval(() => {
             if (isAuthenticated) {
-                renderWishesFeed(true);
+                renderWishesFeed(true, false);
             }
         }, 1500);
 
@@ -603,7 +640,7 @@
 
         window.onload = function() {
             updateDaysCounter();
-            renderWishesFeed(false);
+            renderWishesFeed(false, true);
             if (isAuthenticated) {
                 showDashboard();
             }
