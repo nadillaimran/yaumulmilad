@@ -330,10 +330,10 @@
                 </button>
             </div>
 
-            <!-- TOMBOL PERAYAAN UTAMA -->
-            <button id="btn-celebrate" onclick="openCelebrationPanel()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 via-pink-600 to-rose-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
+            <!-- TOMBOL RAYAKAN ULANG TAHUN (KEMBANG API BERHAMBURAN + SOUND EFFECT) -->
+            <button id="btn-celebrate" onclick="triggerFireworksCelebration()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 via-pink-600 to-rose-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
                 <span>🎆</span>
-                <span id="btn-pulse-text">Rayakan Ultah Nadilla (Kembang Api & Kejutan!)</span>
+                <span id="btn-pulse-text">Rayakan Ulang Tahun</span>
             </button>
 
             <div class="text-center pt-1">
@@ -368,6 +368,7 @@
         let isMusicPlaying = false;
         let knownWishIds = new Set();
         let lastRenderedSignature = null;
+        let audioCtx = null;
         const bgMusic = document.getElementById('bg-music');
 
         const magicWords = [
@@ -386,13 +387,148 @@
         ];
         let magicIndex = 0;
 
-        const celebrationQuotes = [
-            "🎆 Selamat ulang tahun ke-17, Nadilla! Semoga cahayamu makin terang dan langkahmu selalu dimudahkan!",
-            "💖 Yaumul Milad cantikku! Terima kasih sudah menjadi bagian terindah dalam hidupku.",
-            "🎂 Sweet 17th Nadilla sayang! Bahagia selalu, sehat selalu, dan makin disayang banyak orang.",
-            "✨ Sugeng ambal warsa, cah ayu! Jangan lupa tersenyum lebar hari ini ya!"
-        ];
-        let celebQuoteIndex = 0;
+        // EFEK SUARA KEMBANG API BERHAMBURAN (WEB AUDIO API)
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playSingleFireworkSound(delaySec = 0) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const startTime = ctx.currentTime + delaySec;
+
+            // 1. Suara ledakan kembang api (filtered noise burst + pitch drop)
+            const duration = 0.75;
+            const bufferSize = Math.floor(ctx.sampleRate * duration);
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+            }
+
+            const whiteNoise = ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(900 + Math.random() * 700, startTime);
+            filter.frequency.exponentialRampToValueAtTime(160, startTime + duration);
+            filter.Q.value = 1.1;
+
+            const boomGain = ctx.createGain();
+            boomGain.gain.setValueAtTime(0.001, startTime);
+            boomGain.gain.linearRampToValueAtTime(0.45, startTime + 0.02);
+            boomGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            whiteNoise.connect(filter);
+            filter.connect(boomGain);
+            boomGain.connect(ctx.destination);
+            whiteNoise.start(startTime);
+            whiteNoise.stop(startTime + duration);
+
+            // 2. Suara percikan / gemerincing kembang api berhamburan (crackles)
+            const sparkleCount = 12;
+            for (let s = 0; s < sparkleCount; s++) {
+                const sTime = startTime + 0.08 + Math.random() * 0.55;
+                const osc = ctx.createOscillator();
+                const sGain = ctx.createGain();
+                osc.type = s % 2 === 0 ? 'sine' : 'triangle';
+                const baseFreq = 1400 + Math.random() * 2600;
+                osc.frequency.setValueAtTime(baseFreq, sTime);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, sTime + 0.09);
+
+                sGain.gain.setValueAtTime(0.001, sTime);
+                sGain.gain.linearRampToValueAtTime(0.09, sTime + 0.01);
+                sGain.gain.exponentialRampToValueAtTime(0.0008, sTime + 0.09);
+
+                osc.connect(sGain);
+                sGain.connect(ctx.destination);
+                osc.start(sTime);
+                osc.stop(sTime + 0.1);
+            }
+        }
+
+        function playFireworksBarrageSound() {
+            playSingleFireworkSound(0);
+            playSingleFireworkSound(0.22);
+            playSingleFireworkSound(0.48);
+            playSingleFireworkSound(0.78);
+            playSingleFireworkSound(1.12);
+        }
+
+        // KEMBANG API BERHAMBURAN DI SELURUH LAYAR
+        function launchHeavyFireworks() {
+            const colors = ['#f43f5e', '#ec4899', '#f59e0b', '#fbbf24', '#a855f7', '#38bdf8', '#ffffff'];
+
+            // Ledakan awal merata dari kiri, tengah, kanan
+            confetti({
+                particleCount: 120,
+                spread: 110,
+                startVelocity: 55,
+                origin: { x: 0.5, y: 0.55 },
+                colors
+            });
+            confetti({
+                particleCount: 85,
+                angle: 60,
+                spread: 75,
+                startVelocity: 50,
+                origin: { x: 0.05, y: 0.65 },
+                colors
+            });
+            confetti({
+                particleCount: 85,
+                angle: 120,
+                spread: 75,
+                startVelocity: 50,
+                origin: { x: 0.95, y: 0.65 },
+                colors
+            });
+
+            // Gelombang kembang api berhamburan di berbagai titik selama ~1.6 detik
+            const burstTimes = [220, 480, 780, 1120, 1450];
+            burstTimes.forEach((ms) => {
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 70,
+                        spread: 360,
+                        ticks: 90,
+                        gravity: 0.85,
+                        decay: 0.92,
+                        startVelocity: 38,
+                        origin: {
+                            x: 0.15 + Math.random() * 0.7,
+                            y: 0.15 + Math.random() * 0.55
+                        },
+                        colors
+                    });
+                }, ms);
+            });
+        }
+
+        function triggerFireworksCelebration() {
+            playFireworksBarrageSound();
+            launchHeavyFireworks();
+
+            const btnText = document.getElementById('btn-pulse-text');
+            if (btnText) {
+                const prev = btnText.innerText;
+                btnText.innerText = "🎆 Happy Sweet 17th Nadilla! 🎉";
+                setTimeout(() => {
+                    btnText.innerText = prev;
+                }, 2200);
+            }
+        }
 
         function handleLogin(event) {
             event.preventDefault();
@@ -403,9 +539,11 @@
                 errEl.classList.add('hidden');
                 isAuthenticated = true;
                 sessionStorage.setItem(AUTH_KEY, "true");
+                getAudioContext();
                 playMusic();
                 showDashboard();
-                launchBirthdayConfetti();
+                launchHeavyFireworks();
+                playFireworksBarrageSound();
             } else {
                 errEl.classList.remove('hidden');
                 inputEl.value = "";
@@ -644,68 +782,6 @@
                 showDashboard();
             }
         };
-
-        function launchBirthdayConfetti() {
-            confetti({ particleCount: 95, spread: 85, origin: { y: 0.6 } });
-            setTimeout(() => {
-                confetti({ particleCount: 65, angle: 60, spread: 60, origin: { x: 0 } });
-                confetti({ particleCount: 65, angle: 120, spread: 60, origin: { x: 1 } });
-            }, 300);
-        }
-
-        function openCelebrationPanel() {
-            launchBirthdayConfetti();
-            if (!isMusicPlaying) playMusic();
-            renderCelebrationModal();
-        }
-
-        function renderCelebrationModal() {
-            const container = document.getElementById('modal-container');
-            const content = document.getElementById('modal-content');
-            container.style.display = 'flex';
-
-            const waMessage = encodeURIComponent(
-                "Happy Sweet 17th & Yaumul Milad, Nadilla sayang! 🎉🎂❤️\n" +
-                "Semoga di umur yang ke-17 ini makin banyak kebahagiaan, makin dewasa, makin kuat, dan semua cita-citamu tercapai satu per satu. Sugeng ambal warsa, cah ayu! 💖"
-            );
-
-            content.innerHTML = `
-                <div class="text-center">
-                    <div class="text-4xl mb-1 animate-bounce">🎆🎂🎉</div>
-                    <h3 class="text-xl font-extrabold text-rose-900">Pesta Ultah Sweet 17th Nadilla!</h3>
-                    <p class="text-[11px] text-rose-600 font-semibold mb-3">14 Desember 2026 • Yaumul Milad & Happy Birthday</p>
-
-                    <div class="rounded-2xl overflow-hidden border-2 border-rose-300 shadow-md aspect-square w-36 mx-auto mb-3">
-                        <img src="kue.png" alt="Kue Spesial Nadilla" class="w-full h-full object-cover">
-                    </div>
-
-                    <div id="celeb-quote-box" class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs sm:text-sm font-semibold text-rose-900 mb-3 min-h-[70px] flex items-center justify-center">
-                        "${celebrationQuotes[celebQuoteIndex]}"
-                    </div>
-
-                    <div class="space-y-2.5">
-                        <button onclick="blastMoreFireworks()" class="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-rose-500 text-white font-bold rounded-xl text-xs shadow hover:opacity-95 transition">
-                            🎇 Ledakkan Kembang Api & Ganti Ucapan!
-                        </button>
-
-                        <button onclick="toggleMusic(); renderCelebrationModal();" class="w-full py-2.5 px-4 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-xl text-xs transition">
-                            ${isMusicPlaying ? '🔊 Musik Sedang Diputar (Klik untuk Jeda)' : '🔇 Putar Musik Backsound (sound.mp3)'}
-                        </button>
-
-                        <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5 transition">
-                            <span>💬</span>
-                            <span>Kirim Ucapan Sweet 17 ke WhatsApp</span>
-                        </a>
-                    </div>
-                </div>
-            `;
-        }
-
-        function blastMoreFireworks() {
-            celebQuoteIndex = (celebQuoteIndex + 1) % celebrationQuotes.length;
-            launchBirthdayConfetti();
-            renderCelebrationModal();
-        }
 
         function openModal(type) {
             const container = document.getElementById('modal-container');
