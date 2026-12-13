@@ -26,7 +26,7 @@
             font-family: 'Sacramento', cursive;
         }
         .glass {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.75);
@@ -69,11 +69,18 @@
             50% { transform: translateY(-8px); }
         }
         .pop-in {
-            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+            0% { opacity: 0; transform: scale(0.88) translateY(10px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .toast-slide {
+            animation: toastSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes toastSlide {
+            0% { opacity: 0; transform: translateY(-24px) scale(0.92); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         .sparkle-border {
             position: relative;
@@ -90,7 +97,6 @@
             mask-composite: exclude;
             pointer-events: none;
         }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #fda4af; border-radius: 10px; }
@@ -102,6 +108,9 @@
     <audio id="bg-music" loop preload="auto">
         <source src="sound.mp3" type="audio/mpeg">
     </audio>
+
+    <!-- LIVE TOAST NOTIFIKASI UCAPAN MASUK -->
+    <div id="live-toast-container" class="fixed top-16 inset-x-0 z-50 flex flex-col items-center px-4 pointer-events-none space-y-2"></div>
 
     <!-- FLOATING MUSIC CONTROL BUTTON -->
     <button id="music-toggle" onclick="toggleMusic()" class="fixed top-4 right-4 z-40 glass w-11 h-11 rounded-full shadow-lg flex items-center justify-center text-rose-600 hover:scale-110 transition border border-rose-200" title="Putar / Jeda Musik">
@@ -123,30 +132,73 @@
             <p class="text-xs sm:text-sm font-bold tracking-wider text-rose-800 uppercase mt-0.5">Happy Birthday • Selamat Ulang Tahun ke-17</p>
         </header>
 
-        <!-- SCREEN 1: PILIH PLAYER / PEMBUKA -->
+        <!-- SCREEN 1: LOGIN PASSWORD NADILLA -->
         <div id="screen-login" class="glass sparkle-border rounded-3xl p-6 sm:p-8 shadow-2xl text-center my-auto pop-in">
             <div class="relative w-28 h-28 mx-auto mb-4 float-slow">
                 <img src="nadilla.png" alt="Nadilla" class="w-28 h-28 object-cover object-top rounded-full border-4 border-rose-400 shadow-lg">
-                <span class="absolute -bottom-1 -right-1 text-2xl bg-white rounded-full p-1 shadow">🎂</span>
+                <span class="absolute -bottom-1 -right-1 text-2xl bg-white rounded-full p-1 shadow">🔐</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-rose-900 mb-1">Hari Spesial Telah Tiba! ✨</h2>
-            <p class="text-xs sm:text-sm text-rose-700 mb-6">Pilih namamu di bawah untuk membuka kejutan ulang tahun & dunia cinta kita (musik akan otomatis diputar 🎵)</p>
-            
-            <div class="space-y-3">
-                <button onclick="selectPlayer('Nadilla')" class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
-                    <span>👑</span>
-                    <span>Nadilla (Yang Lagi Ultah ke-17!)</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-rose-900 mb-1">Khusus Nadilla Sayang! ✨</h2>
+            <p class="text-xs sm:text-sm text-rose-700 mb-5">Masukkan password rahasia untuk membuka kejutan ulang tahun ke-17 & notifikasi ucapan dari teman-temanmu (musik otomatis menyala 🎵)</p>
+
+            <form onsubmit="handleLogin(event)" class="space-y-3 text-left">
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-rose-800 mb-1 ml-1">Password</label>
+                    <input
+                        id="login-password"
+                        type="password"
+                        inputmode="numeric"
+                        autocomplete="current-password"
+                        placeholder="Masukkan password..."
+                        required
+                        class="w-full py-3.5 px-4 rounded-2xl bg-white/95 border-2 border-rose-200 focus:border-rose-500 focus:outline-none text-center font-bold tracking-widest text-rose-950 shadow-inner"
+                    >
+                </div>
+                <p id="login-error" class="hidden text-xs font-bold text-red-600 text-center bg-red-50 border border-red-200 rounded-xl py-2 px-3">
+                    Password salah sayang! Coba cek lagi ya. 🥺
+                </p>
+                <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
+                    <span>🔓</span>
+                    <span>Buka Kejutan Nadilla</span>
                 </button>
-                <button onclick="selectPlayer('Imran')" class="w-full py-3.5 px-6 bg-gradient-to-r from-pink-600 to-rose-700 hover:from-pink-700 hover:to-rose-800 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
-                    <span>💖</span>
-                    <span>Muhammad Dede Imran</span>
-                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-rose-200/80">
+                <a href="orang.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 hover:text-rose-900 underline">
+                    <span>✍️</span>
+                    <span>Bukan Nadilla? Klik di sini untuk isi ucapan (orang.html)</span>
+                </a>
             </div>
         </div>
 
         <!-- SCREEN 2: MAIN BIRTHDAY & LOVE DASHBOARD -->
         <div id="screen-game" class="hidden flex-col space-y-4 my-auto pb-4">
-            
+
+            <!-- PANEL NOTIFIKASI UCAPAN MASUK TERUS (LIVE FEED) -->
+            <div class="glass sparkle-border rounded-3xl p-4 shadow-xl border border-rose-200 pop-in">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-rose-900 uppercase tracking-wide">Notifikasi Ucapan Masuk</h3>
+                    </div>
+                    <span id="wishes-badge" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">0 Ucapan</span>
+                </div>
+
+                <div id="wishes-feed" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                    <div class="text-center py-4 bg-rose-50/80 rounded-2xl border border-rose-100 text-xs text-rose-600">
+                        Belum ada ucapan baru nih. Bagikan link <strong>orang.html</strong> ke teman-teman biar langsung muncul di sini! 🎉
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-2.5 border-t border-rose-100 flex items-center justify-between text-[11px]">
+                    <span class="text-rose-500 font-medium">🔄 Auto-update aktif</span>
+                    <a href="orang.html" class="font-bold text-rose-600 hover:underline">Buka Form Ucapan (orang.html) →</a>
+                </div>
+            </div>
+
             <!-- BANNER UCAPAN UTAMA (YAUMUL MILAD & HAPPY BIRTHDAY) -->
             <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center relative overflow-hidden pop-in">
                 <div class="flex justify-center gap-2 mb-3">
@@ -208,7 +260,7 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">Special Delivery 🎁</span>
                     <h4 class="font-extrabold text-sm sm:text-base text-rose-900 leading-tight mt-0.5">Kue Sweet 17th Lagi Di Jalan!</h4>
                     <p class="text-[11px] text-rose-700 mt-1 leading-snug">
-                        Siap-siap tiup lilin dan <em>make a wish</em> ya cantikku! Kue spesial ini meluncur khusus buat kamu. 🎂✨
+                        Kue spesial buat kamu lagi dalam perjalanan nih cantikku. Jangan lupa berdoa yang indah-indah ya sayang! 🎂✨
                     </p>
                 </div>
             </div>
@@ -218,7 +270,6 @@
                 <div class="text-[11px] font-extrabold uppercase tracking-widest text-rose-500 mb-1">💌 Kotak Pesan Kejutan</div>
                 <h3 class="text-base sm:text-lg font-extrabold text-rose-900 mb-3">Pencet Tombolnya, Ada Kata Spesial Buat Kamu!</h3>
                 
-                <!-- AREA TAMPILAN KATA-KATA -->
                 <div id="magic-word-box" class="min-h-[95px] bg-white/90 rounded-2xl p-4 border border-rose-200 flex flex-col items-center justify-center mb-3 shadow-inner transition-all">
                     <p id="magic-word-text" class="text-xs sm:text-sm font-semibold text-rose-900 leading-relaxed">
                         "Klik tombol di bawah ini ya cantikku, setiap klik ada doa & pesan manis yang berbeda buat kamu! 🥰👇"
@@ -228,7 +279,7 @@
 
                 <button onclick="nextMagicWord()" class="w-full py-3.5 px-5 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
                     <span>✨</span>
-                    <span id="magic-btn-label">Pencet Aku! (Munculkan Ucapan)</span>
+                    <span id="magic-btn-label">Pencet ya sayang</span>
                     <span>💖</span>
                 </button>
             </div>
@@ -272,14 +323,14 @@
                 </button>
             </div>
 
-            <!-- QUICK LOVE & CONFETTI BLAST BUTTON -->
-            <button onclick="sendLovePulse()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+            <!-- TOMBOL PERAYAAN UTAMA -->
+            <button id="btn-celebrate" onclick="openCelebrationPanel()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 via-pink-600 to-rose-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
                 <span>🎆</span>
-                <span id="btn-pulse-text">Rayakan Ultah Nadilla (Kembang Api!)</span>
+                <span id="btn-pulse-text">Rayakan Ultah Nadilla (Kembang Api & Kejutan!)</span>
             </button>
 
             <div class="text-center pt-1">
-                <button onclick="switchPlayer()" class="text-xs text-rose-700 underline font-semibold">Ganti Player (Masuk sebagai <span id="current-player-label"></span>)</button>
+                <button onclick="logoutNadilla()" class="text-xs text-rose-700 underline font-semibold">Kunci Kembali Halaman (Logout)</button>
             </div>
 
         </div>
@@ -292,26 +343,31 @@
     </div>
 
     <!-- MODAL POPUP CONTAINER -->
-    <div id="modal-container" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div id="modal-container" onclick="backdropClose(event)" style="display: none;" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 items-center justify-center p-4">
         <div class="glass w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border border-rose-300 max-h-[85vh] overflow-y-auto pop-in">
-            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-100 text-rose-800 font-bold flex items-center justify-center hover:bg-rose-200">✕</button>
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-100 text-rose-800 font-bold flex items-center justify-center hover:bg-rose-200 z-10">✕</button>
             <div id="modal-content"></div>
         </div>
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
-        let currentPlayer = localStorage.getItem('odyssey_player') || null;
+        const NADILLA_PASS = "15072025";
+        const AUTH_KEY = "nadilla_auth_15072025";
+        const WISHES_KEY = "nadilla_17th_wishes_v1";
+        const wishChannel = new BroadcastChannel("nadilla_17th_wish_channel");
+
+        let isAuthenticated = sessionStorage.getItem(AUTH_KEY) === "true";
         let isMusicPlaying = false;
+        let knownWishIds = new Set();
         const bgMusic = document.getElementById('bg-music');
 
-        // DAFTAR KATA-KATA INTERAKTIF SAAT TOMBOL DIPENCET BERULANG KALI
         const magicWords = [
             "🎂 Yaumul Milad, Nadilla sayang! Barakallah fii umrik, semoga Allah selalu menjaga setiap langkahmu di usia 17 tahun ini. 🤲❤️",
             "🥳 Happy Sweet Seventeen cantikku! Resmi punya KTP nih sekarang, makin dewasa dan makin sabar menghadapi aku ya hehe. 😚",
             "🌸 Terima kasih sudah lahir ke dunia pada 14 Desember 2009, dan terima kasih sudah hadir mewarnai hidupku sejak 15 Juli 2026. 💖",
             "✨ Ingat pesan aku: jangan suka overthinking malam-malam! Kalau ada apa-apa cerita ke aku, aku selalu ada buat kamu. 🤗",
-            "🍰 Kue ulang tahunnya lagi meluncur ke tempatmu! Jangan lupa berdoa yang paling indah sebelum tiup lilinnya nanti ya sayang. 🕯️",
+            "🍰 Kue ulang tahunnya lagi meluncur ke tempatmu! Semoga suka dan makin manis hari-harimu ya sayang. ❤️✨",
             "👑 Di mataku, kamu selalu jadi perempuan paling cantik, paling manis, dan paling spesial. Sugeng ambal warsa, cah ayu! ❤️",
             "🎯 Semoga semua cita-cita, sekolah, dan impian kamu di umur 17 tahun ini dimudahkan dan terkabul satu per satu. Aamiin! 🌟",
             "💌 Jangan nakal-nakal nah, tetap jadi anak baik kebanggaan orang tua dan kesayangannya Muhammad Dede Imran. 😘",
@@ -322,24 +378,174 @@
         ];
         let magicIndex = 0;
 
+        const celebrationQuotes = [
+            "🎆 Selamat ulang tahun ke-17, Nadilla! Semoga cahayamu makin terang dan langkahmu selalu dimudahkan!",
+            "💖 Yaumul Milad cantikku! Terima kasih sudah menjadi bagian terindah dalam hidupku.",
+            "🎂 Sweet 17th Nadilla sayang! Bahagia selalu, sehat selalu, dan makin disayang banyak orang.",
+            "✨ Sugeng ambal warsa, cah ayu! Jangan lupa tersenyum lebar hari ini ya!"
+        ];
+        let celebQuoteIndex = 0;
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('login-password');
+            const errEl = document.getElementById('login-error');
+
+            if (inputEl.value.trim() === NADILLA_PASS) {
+                errEl.classList.add('hidden');
+                isAuthenticated = true;
+                sessionStorage.setItem(AUTH_KEY, "true");
+                playMusic();
+                showDashboard();
+                launchBirthdayConfetti();
+            } else {
+                errEl.classList.remove('hidden');
+                inputEl.value = "";
+                inputEl.focus();
+            }
+        }
+
+        function logoutNadilla() {
+            sessionStorage.removeItem(AUTH_KEY);
+            isAuthenticated = false;
+            document.getElementById('login-password').value = "";
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('flex');
+            document.getElementById('screen-login').classList.remove('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('screen-game').classList.add('flex');
+            updateDaysCounter();
+            renderWishesFeed(false);
+        }
+
+        function getWishes() {
+            try {
+                const raw = localStorage.getItem(WISHES_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showIncomingToast(wish) {
+            const container = document.getElementById('live-toast-container');
+            if (!container || !isAuthenticated) return;
+
+            const toast = document.createElement('div');
+            toast.className = "toast-slide glass border-2 border-rose-400 rounded-2xl px-4 py-3 shadow-2xl max-w-sm w-full text-left";
+            toast.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="text-[11px] font-extrabold text-rose-600 uppercase">🔔 Ucapan Baru Masuk!</span>
+                    <span class="text-[10px] text-rose-500 font-semibold">${escapeHtml(wish.time || 'Baru saja')}</span>
+                </div>
+                <p class="text-xs font-extrabold text-rose-950">${escapeHtml(wish.sender)} ${wish.relation ? `(${escapeHtml(wish.relation)})` : ''}</p>
+                <p class="text-xs text-rose-800 line-clamp-2 mt-0.5">"${escapeHtml(wish.message)}"</p>
+            `;
+            container.appendChild(toast);
+
+            confetti({ particleCount: 40, spread: 60, origin: { y: 0.25 } });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-12px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function renderWishesFeed(notifyNew = true) {
+            const wishes = getWishes();
+            const feedEl = document.getElementById('wishes-feed');
+            const badgeEl = document.getElementById('wishes-badge');
+
+            if (badgeEl) {
+                badgeEl.innerText = `${wishes.length} Ucapan`;
+            }
+
+            if (notifyNew && isAuthenticated) {
+                wishes.forEach((w) => {
+                    if (w.id && !knownWishIds.has(w.id)) {
+                        knownWishIds.add(w.id);
+                        showIncomingToast(w);
+                    }
+                });
+            } else {
+                wishes.forEach((w) => {
+                    if (w.id) knownWishIds.add(w.id);
+                });
+            }
+
+            if (!feedEl) return;
+
+            if (wishes.length === 0) {
+                feedEl.innerHTML = `
+                    <div class="text-center py-4 bg-rose-50/80 rounded-2xl border border-rose-100 text-xs text-rose-600">
+                        Belum ada ucapan baru nih. Bagikan link <strong>orang.html</strong> ke teman-teman biar langsung muncul di sini! 🎉
+                    </div>
+                `;
+                return;
+            }
+
+            feedEl.innerHTML = wishes.map((w, idx) => `
+                <div class="${idx === 0 ? 'pop-in bg-rose-50/95 border-rose-300' : 'bg-white/85 border-rose-100'} rounded-2xl p-3 border shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-extrabold text-rose-900">💌 ${escapeHtml(w.sender)}</span>
+                            ${w.relation ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${escapeHtml(w.relation)}</span>` : ''}
+                        </div>
+                        <span class="text-[10px] text-rose-400 font-semibold whitespace-nowrap">${escapeHtml(w.time || '')}</span>
+                    </div>
+                    <p class="text-xs text-rose-900 leading-relaxed">"${escapeHtml(w.message)}"</p>
+                </div>
+            `).join('');
+        }
+
+        // Dengarkan update real-time dari tab lain & polling storage agar selalu update terus
+        wishChannel.onmessage = (event) => {
+            if (event.data && event.data.type === "NEW_WISH") {
+                renderWishesFeed(true);
+            }
+        };
+
+        window.addEventListener("storage", (event) => {
+            if (event.key === WISHES_KEY) {
+                renderWishesFeed(true);
+            }
+        });
+
+        setInterval(() => {
+            if (isAuthenticated) {
+                renderWishesFeed(true);
+            }
+        }, 1500);
+
         function nextMagicWord() {
             const box = document.getElementById('magic-word-box');
             const textEl = document.getElementById('magic-word-text');
             const counterEl = document.getElementById('magic-word-counter');
             const btnLabel = document.getElementById('magic-btn-label');
 
-            // Efek animasi ulang
             box.classList.remove('pop-in');
-            void box.offsetWidth; // trigger reflow
+            void box.offsetWidth;
             box.classList.add('pop-in');
 
             textEl.innerText = magicWords[magicIndex];
             counterEl.innerText = `Pesan ${magicIndex + 1} / ${magicWords.length}`;
             
             magicIndex = (magicIndex + 1) % magicWords.length;
-            btnLabel.innerText = magicIndex === 0 ? "Ulangi Dari Awal 🔄" : "Pencet Lagi! (Kata Selanjutnya) ✨";
+            btnLabel.innerText = magicIndex === 0 ? "Ulangi ya sayang 🔄" : "Pencet ya sayang ✨";
 
-            // Efek confetti kecil setiap kali klik
             confetti({
                 particleCount: 35,
                 spread: 65,
@@ -347,7 +553,6 @@
             });
         }
 
-        // Kontrol Musik Backsound
         function playMusic() {
             bgMusic.play().then(() => {
                 isMusicPlaying = true;
@@ -368,7 +573,6 @@
             }
         }
 
-        // Inisialisasi Floating Hearts & Birthday Icons
         function createFloatingElements() {
             const bg = document.getElementById('heartBg');
             const icons = ['❤️', '🎂', '✨', '🌸', '🎈', '💖', '🥳'];
@@ -385,7 +589,6 @@
         }
         createFloatingElements();
 
-        // Hitung Hari Jadian Otomatis (15 Juli 2026)
         function updateDaysCounter() {
             const startDate = new Date('2026-07-15T00:00:00');
             const today = new Date();
@@ -400,58 +603,78 @@
 
         window.onload = function() {
             updateDaysCounter();
-            if (currentPlayer) {
-                showGameDashboard();
+            renderWishesFeed(false);
+            if (isAuthenticated) {
+                showDashboard();
             }
         };
 
-        function selectPlayer(name) {
-            currentPlayer = name;
-            localStorage.setItem('odyssey_player', name);
-            playMusic(); // Otomatis nyalakan backsound sound.mp3 saat tombol diklik
-            showGameDashboard();
-            launchBirthdayConfetti();
-        }
-
-        function switchPlayer() {
-            localStorage.removeItem('odyssey_player');
-            currentPlayer = null;
-            document.getElementById('screen-game').classList.add('hidden');
-            document.getElementById('screen-login').classList.remove('hidden');
-        }
-
-        function showGameDashboard() {
-            document.getElementById('screen-login').classList.add('hidden');
-            document.getElementById('screen-game').classList.remove('hidden');
-            document.getElementById('screen-game').classList.add('flex');
-            document.getElementById('current-player-label').innerText = currentPlayer === 'Nadilla' ? 'Imran' : 'Nadilla';
-            updateDaysCounter();
-        }
-
         function launchBirthdayConfetti() {
-            confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+            confetti({ particleCount: 95, spread: 85, origin: { y: 0.6 } });
             setTimeout(() => {
-                confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 } });
-                confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 } });
-            }, 350);
+                confetti({ particleCount: 65, angle: 60, spread: 60, origin: { x: 0 } });
+                confetti({ particleCount: 65, angle: 120, spread: 60, origin: { x: 1 } });
+            }, 300);
         }
 
-        function sendLovePulse() {
+        function openCelebrationPanel() {
             launchBirthdayConfetti();
             if (!isMusicPlaying) playMusic();
-            const btnText = document.getElementById('btn-pulse-text');
-            const oldText = btnText.innerText;
-            btnText.innerText = "🎂 Happy Sweet 17th Nadilla Sayang! 🎉";
-            setTimeout(() => {
-                btnText.innerText = oldText;
-            }, 3000);
+            renderCelebrationModal();
         }
 
-        // Modal Handler
+        function renderCelebrationModal() {
+            const container = document.getElementById('modal-container');
+            const content = document.getElementById('modal-content');
+            container.style.display = 'flex';
+
+            const waMessage = encodeURIComponent(
+                "Happy Sweet 17th & Yaumul Milad, Nadilla sayang! 🎉🎂❤️\n" +
+                "Semoga di umur yang ke-17 ini makin banyak kebahagiaan, makin dewasa, makin kuat, dan semua cita-citamu tercapai satu per satu. Sugeng ambal warsa, cah ayu! 💖"
+            );
+
+            content.innerHTML = `
+                <div class="text-center">
+                    <div class="text-4xl mb-1 animate-bounce">🎆🎂🎉</div>
+                    <h3 class="text-xl font-extrabold text-rose-900">Pesta Ultah Sweet 17th Nadilla!</h3>
+                    <p class="text-[11px] text-rose-600 font-semibold mb-3">14 Desember 2026 • Yaumul Milad & Happy Birthday</p>
+
+                    <div class="rounded-2xl overflow-hidden border-2 border-rose-300 shadow-md aspect-square w-36 mx-auto mb-3">
+                        <img src="kue.png" alt="Kue Spesial Nadilla" class="w-full h-full object-cover">
+                    </div>
+
+                    <div id="celeb-quote-box" class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs sm:text-sm font-semibold text-rose-900 mb-3 min-h-[70px] flex items-center justify-center">
+                        "${celebrationQuotes[celebQuoteIndex]}"
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <button onclick="blastMoreFireworks()" class="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-rose-500 text-white font-bold rounded-xl text-xs shadow hover:opacity-95 transition">
+                            🎇 Ledakkan Kembang Api & Ganti Ucapan!
+                        </button>
+
+                        <button onclick="toggleMusic(); renderCelebrationModal();" class="w-full py-2.5 px-4 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-xl text-xs transition">
+                            ${isMusicPlaying ? '🔊 Musik Sedang Diputar (Klik untuk Jeda)' : '🔇 Putar Musik Backsound (sound.mp3)'}
+                        </button>
+
+                        <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5 transition">
+                            <span>💬</span>
+                            <span>Kirim Ucapan Sweet 17 ke WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function blastMoreFireworks() {
+            celebQuoteIndex = (celebQuoteIndex + 1) % celebrationQuotes.length;
+            launchBirthdayConfetti();
+            renderCelebrationModal();
+        }
+
         function openModal(type) {
             const container = document.getElementById('modal-container');
             const content = document.getElementById('modal-content');
-            container.classList.remove('hidden');
+            container.style.display = 'flex';
 
             if (type === 'quiz') {
                 content.innerHTML = `
@@ -507,7 +730,13 @@
         }
 
         function closeModal() {
-            document.getElementById('modal-container').classList.add('hidden');
+            document.getElementById('modal-container').style.display = 'none';
+        }
+
+        function backdropClose(event) {
+            if (event.target.id === 'modal-container') {
+                closeModal();
+            }
         }
     </script>
 </body>
