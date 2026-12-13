@@ -3,26 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Love Odyssey - Nadilla & Imran</title>
+    <title>Sweet 17th Nadilla & Our Love Odyssey</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sacramento&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%);
+            background: linear-gradient(-45deg, #fff1f2, #ffe4e6, #fecdd3, #fbcfe8);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
             min-height: 100vh;
             color: #4c0519;
             overflow-x: hidden;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
         .font-script {
             font-family: 'Sacramento', cursive;
         }
         .glass {
             background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
         }
         .heart-bg {
             position: fixed;
@@ -34,159 +41,354 @@
             overflow: hidden;
             z-index: 0;
         }
-        .floating-heart {
+        .floating-item {
             position: absolute;
-            color: rgba(244, 63, 94, 0.2);
             animation: floatUp 8s linear infinite;
-            bottom: -50px;
+            bottom: -60px;
+            opacity: 0;
         }
         @keyframes floatUp {
-            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
-            20% { opacity: 0.8; }
-            100% { transform: translateY(-105vh) rotate(360deg) scale(1.3); opacity: 0; }
+            0% { transform: translateY(0) rotate(0deg) scale(0.7); opacity: 0; }
+            15% { opacity: 0.85; }
+            85% { opacity: 0.85; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.3); opacity: 0; }
         }
         .pulse-glow {
-            box-shadow: 0 0 25px rgba(244, 63, 94, 0.4);
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
             animation: pulseGlow 2s infinite;
         }
         @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(244, 63, 94, 0.3); }
-            50% { box-shadow: 0 0 30px rgba(244, 63, 94, 0.6); }
+            0%, 100% { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); transform: scale(1); }
+            50% { box-shadow: 0 0 32px rgba(244, 63, 94, 0.7); transform: scale(1.02); }
         }
+        .float-slow {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .pop-in {
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .sparkle-border {
+            position: relative;
+        }
+        .sparkle-border::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(45deg, #f43f5e, #ec4899, #f59e0b, #f43f5e);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #fda4af; border-radius: 10px; }
     </style>
 </head>
 <body class="relative flex flex-col items-center justify-between min-h-screen p-4 sm:p-6">
 
-    <!-- Floating Background Hearts -->
+    <!-- AUDIO BACKSOUND -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="sound.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- FLOATING MUSIC CONTROL BUTTON -->
+    <button id="music-toggle" onclick="toggleMusic()" class="fixed top-4 right-4 z-40 glass w-11 h-11 rounded-full shadow-lg flex items-center justify-center text-rose-600 hover:scale-110 transition border border-rose-200" title="Putar / Jeda Musik">
+        <span id="music-icon" class="text-lg">🔇</span>
+    </button>
+
+    <!-- FLOATING BACKGROUND ELEMENTS -->
     <div class="heart-bg" id="heartBg"></div>
 
     <!-- MAIN CONTAINER -->
     <div class="w-full max-w-md mx-auto z-10 flex flex-col flex-grow justify-between">
 
         <!-- HEADER / NAVBAR -->
-        <header class="text-center py-4">
-            <h1 class="font-script text-4xl sm:text-5xl text-rose-600 font-bold drop-shadow-sm">Our Love Odyssey</h1>
-            <p class="text-xs sm:text-sm font-semibold tracking-wider text-rose-800 uppercase mt-1">Nadilla & Imran</p>
+        <header class="text-center py-3">
+            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/10 border border-rose-300/60 text-[11px] font-bold text-rose-700 tracking-wider uppercase mb-1 animate-bounce">
+                🎉 Spesial 14 Desember 2026 • Sweet 17th 🎉
+            </div>
+            <h1 class="font-script text-5xl sm:text-6xl text-rose-600 font-bold drop-shadow-sm">Yaumul Milad, Nadilla</h1>
+            <p class="text-xs sm:text-sm font-bold tracking-wider text-rose-800 uppercase mt-0.5">Happy Birthday • Selamat Ulang Tahun ke-17</p>
         </header>
 
-        <!-- SCREEN 1: PILIH PLAYER -->
-        <div id="screen-login" class="glass rounded-3xl p-6 sm:p-8 shadow-xl text-center my-auto transition-all duration-300">
-            <div class="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner">
-                💖
+        <!-- SCREEN 1: PILIH PLAYER / PEMBUKA -->
+        <div id="screen-login" class="glass sparkle-border rounded-3xl p-6 sm:p-8 shadow-2xl text-center my-auto pop-in">
+            <div class="relative w-28 h-28 mx-auto mb-4 float-slow">
+                <img src="nadilla.png" alt="Nadilla" class="w-28 h-28 object-cover object-top rounded-full border-4 border-rose-400 shadow-lg">
+                <span class="absolute -bottom-1 -right-1 text-2xl bg-white rounded-full p-1 shadow">🎂</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-rose-900 mb-2">Siapa Kamu Hari Ini?</h2>
-            <p class="text-xs sm:text-sm text-rose-700 mb-6">Pilih namamu di bawah untuk masuk ke dunia cinta kita berdua secara instan!</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-rose-900 mb-1">Hari Spesial Telah Tiba! ✨</h2>
+            <p class="text-xs sm:text-sm text-rose-700 mb-6">Pilih namamu di bawah untuk membuka kejutan ulang tahun & dunia cinta kita (musik akan otomatis diputar 🎵)</p>
             
             <div class="space-y-3">
-                <button onclick="selectPlayer('Nadilla')" class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
-                    <span>🌸</span>
-                    <span>Nadilla</span>
-                </button>
-                <button onclick="selectPlayer('Imran')" class="w-full py-3.5 px-6 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+                <button onclick="selectPlayer('Nadilla')" class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
                     <span>👑</span>
+                    <span>Nadilla (Yang Lagi Ultah ke-17!)</span>
+                </button>
+                <button onclick="selectPlayer('Imran')" class="w-full py-3.5 px-6 bg-gradient-to-r from-pink-600 to-rose-700 hover:from-pink-700 hover:to-rose-800 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+                    <span>💖</span>
                     <span>Muhammad Dede Imran</span>
                 </button>
             </div>
         </div>
 
-        <!-- SCREEN 2: GAME DASHBOARD -->
-        <div id="screen-game" class="hidden flex-col space-y-4 my-auto">
+        <!-- SCREEN 2: MAIN BIRTHDAY & LOVE DASHBOARD -->
+        <div id="screen-game" class="hidden flex-col space-y-4 my-auto pb-4">
             
-            <!-- BIODATA & LIVE COUNTER CARD -->
-            <div class="glass rounded-3xl p-5 shadow-lg border border-rose-200 text-center relative overflow-hidden">
-                <div class="absolute -right-6 -top-6 text-7xl opacity-10">❤️</div>
-                <div class="text-xs uppercase tracking-widest text-rose-600 font-bold mb-1">Status Perjalanan Cinta</div>
-                <h3 class="text-xl font-extrabold text-rose-900 mb-2">Nadilla & Imran</h3>
-                <div class="bg-rose-50/80 rounded-2xl p-3 border border-rose-100 mb-2">
-                    <p class="text-xs text-rose-700 font-medium">Hubungan saat ini sudah:</p>
-                    <p id="counter-days" class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">... Hari</p>
-                    <p class="text-[10px] text-rose-500 mt-1">Sejak berpasangan pada 15 Juli 2026</p>
+            <!-- BANNER UCAPAN UTAMA (YAUMUL MILAD & HAPPY BIRTHDAY) -->
+            <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center relative overflow-hidden pop-in">
+                <div class="flex justify-center gap-2 mb-3">
+                    <span class="px-2.5 py-1 bg-rose-100 text-rose-700 rounded-full text-[10px] font-extrabold uppercase tracking-wider">✨ Yaumul Milad</span>
+                    <span class="px-2.5 py-1 bg-pink-100 text-pink-700 rounded-full text-[10px] font-extrabold uppercase tracking-wider">🎂 Happy Birthday</span>
                 </div>
-                <div class="flex justify-around text-[11px] text-rose-800 font-semibold pt-1 border-t border-rose-100">
+
+                <!-- FOTO POTRAIT NADILLA (9:16) & FOTO DUO (9:16) -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="relative rounded-2xl overflow-hidden shadow-md border-2 border-rose-300 aspect-[9/16] group">
+                        <img src="nadilla.png" alt="Nadilla Cantik" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-2 text-left">
+                            <p class="text-white font-bold text-xs">Nadilla ❤️ 17th</p>
+                            <p class="text-rose-200 text-[10px]">14 Desember 2009</p>
+                        </div>
+                    </div>
+                    <div class="relative rounded-2xl overflow-hidden shadow-md border-2 border-pink-300 aspect-[9/16] group">
+                        <img src="duo.jpeg" alt="Nadilla & Imran" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-2 text-left">
+                            <p class="text-white font-bold text-xs">Kita Berdua 💑</p>
+                            <p class="text-pink-200 text-[10px]">Sejak 15 Juli 2026</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEKS UCAPAN SPESIAL DARI IMRAN -->
+                <div class="bg-gradient-to-br from-rose-50 to-pink-50/90 rounded-2xl p-4 border border-rose-200/80 text-left shadow-inner space-y-2.5 text-xs sm:text-sm text-rose-950 leading-relaxed">
+                    <p class="font-extrabold text-rose-600 text-sm sm:text-base">
+                        Yaumul Milad & Selamat Ulang Tahun, Sayang! 🎉
+                    </p>
+                    <p class="font-semibold">
+                        Cieee, sudah 17 tahun mi cantikkuuu! 😚❤️
+                    </p>
+                    <p>
+                        Tidak terasa, sudah makin dewasa mi sekarang. Hehehe. Selamat memasuki usia <em>sweet seventeen</em>, Nadilla sayang!
+                    </p>
+                    <p>
+                        Semoga di umur yang ke-17 ini, makin banyak kebahagiaan yang datang, makin dewasa, makin kuat, dan semua yang kamu cita-citakan bisa tercapai satu per satu.
+                    </p>
+                    <p>
+                        Jangan nakal-nakal nah, tetap jadi anak baik, jangan suka overthinking, dan jangan lupa bahagia.
+                    </p>
+                    <p>
+                        Pokoknya, <em>enjoy your special day</em>, cantikku! Semoga tahun ini jadi salah satu tahun terbaik dalam hidupmu.
+                    </p>
+                    <p class="font-bold text-rose-600 pt-1 text-center border-t border-rose-200">
+                        Sugeng ambal warsa, cah ayu! ❤️🎂
+                    </p>
+                </div>
+            </div>
+
+            <!-- KARTU KEJUTAN KUE ULANG TAHUN (1:1) -->
+            <div class="glass rounded-3xl p-4 shadow-lg border border-rose-200 flex items-center gap-4 pop-in">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-2xl overflow-hidden border-2 border-rose-300 shadow-md aspect-square relative">
+                    <img src="kue.png" alt="Kue Ulang Tahun Nadilla" class="w-full h-full object-cover">
+                    <span class="absolute top-1 right-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full animate-pulse">OTW 🛵</span>
+                </div>
+                <div class="flex-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">Special Delivery 🎁</span>
+                    <h4 class="font-extrabold text-sm sm:text-base text-rose-900 leading-tight mt-0.5">Kue Sweet 17th Lagi Di Jalan!</h4>
+                    <p class="text-[11px] text-rose-700 mt-1 leading-snug">
+                        Siap-siap tiup lilin dan <em>make a wish</em> ya cantikku! Kue spesial ini meluncur khusus buat kamu. 🎂✨
+                    </p>
+                </div>
+            </div>
+
+            <!-- TOMBOL INTERAKTIF: PENCET MUNCUL KATA-KATA BERBEDA -->
+            <div class="glass sparkle-border rounded-3xl p-5 shadow-xl text-center pop-in">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-rose-500 mb-1">💌 Kotak Pesan Kejutan</div>
+                <h3 class="text-base sm:text-lg font-extrabold text-rose-900 mb-3">Pencet Tombolnya, Ada Kata Spesial Buat Kamu!</h3>
+                
+                <!-- AREA TAMPILAN KATA-KATA -->
+                <div id="magic-word-box" class="min-h-[95px] bg-white/90 rounded-2xl p-4 border border-rose-200 flex flex-col items-center justify-center mb-3 shadow-inner transition-all">
+                    <p id="magic-word-text" class="text-xs sm:text-sm font-semibold text-rose-900 leading-relaxed">
+                        "Klik tombol di bawah ini ya cantikku, setiap klik ada doa & pesan manis yang berbeda buat kamu! 🥰👇"
+                    </p>
+                    <span id="magic-word-counter" class="text-[10px] text-rose-400 font-bold mt-2">Pesan 0 / 12</span>
+                </div>
+
+                <button onclick="nextMagicWord()" class="w-full py-3.5 px-5 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
+                    <span>✨</span>
+                    <span id="magic-btn-label">Pencet Aku! (Munculkan Ucapan)</span>
+                    <span>💖</span>
+                </button>
+            </div>
+
+            <!-- BIODATA & LIVE COUNTER CARD -->
+            <div class="glass rounded-3xl p-4 shadow-lg border border-rose-200 text-center relative overflow-hidden">
+                <div class="text-[10px] uppercase tracking-widest text-rose-600 font-bold mb-1">Status Perjalanan Cinta</div>
+                <div class="bg-rose-50/90 rounded-2xl p-2.5 border border-rose-100 mb-2">
+                    <p class="text-[11px] text-rose-700 font-medium">Kita sudah bersama selama:</p>
+                    <p id="counter-days" class="text-2xl font-black text-rose-600">... Hari</p>
+                    <p class="text-[10px] text-rose-500">Sejak jadian pada 15 Juli 2026</p>
+                </div>
+                <div class="flex justify-around text-[11px] text-rose-800 font-semibold pt-1">
                     <span>🌸 Nadilla (14 Des '09)</span>
                     <span>•</span>
                     <span>👑 Imran (6 Agt '02)</span>
                 </div>
             </div>
 
-            <!-- MENU UTAMA / FITUR GAME -->
+            <!-- MENU FITUR GAME & KENANGAN -->
             <div class="grid grid-cols-2 gap-3">
-                <button onclick="openModal('quiz')" class="glass hover:bg-white/90 p-4 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
-                    <span class="text-3xl mb-1">🎯</span>
-                    <span class="font-bold text-sm text-rose-900">Kuis Sejoli</span>
+                <button onclick="openModal('quiz')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+                    <span class="text-2xl mb-1">🎯</span>
+                    <span class="font-bold text-xs sm:text-sm text-rose-900">Kuis Sejoli</span>
                     <span class="text-[10px] text-rose-600">Seberapa jauh kenal?</span>
                 </button>
-                <button onclick="openModal('love-note')" class="glass hover:bg-white/90 p-4 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
-                    <span class="text-3xl mb-1">💌</span>
-                    <span class="font-bold text-sm text-rose-900">Surat Rahasia</span>
-                    <span class="text-[10px] text-rose-600">Pesan cinta harian</span>
+                <button onclick="openModal('love-note')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+                    <span class="text-2xl mb-1">💌</span>
+                    <span class="font-bold text-xs sm:text-sm text-rose-900">Doa Milad</span>
+                    <span class="text-[10px] text-rose-600">Harapan untuk Nadilla</span>
                 </button>
-                <button onclick="openModal('mission')" class="glass hover:bg-white/90 p-4 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
-                    <span class="text-3xl mb-1">🌟</span>
-                    <span class="font-bold text-sm text-rose-900">Misi Cinta</span>
-                    <span class="text-[10px] text-rose-600">Tantangan seru berdua</span>
+                <button onclick="openModal('mission')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+                    <span class="text-2xl mb-1">🌟</span>
+                    <span class="font-bold text-xs sm:text-sm text-rose-900">Misi Ultah</span>
+                    <span class="text-[10px] text-rose-600">Tantangan hari ini</span>
                 </button>
-                <button onclick="openModal('certificate')" class="glass hover:bg-white/90 p-4 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
-                    <span class="text-3xl mb-1">📜</span>
-                    <span class="font-bold text-sm text-rose-900">Sertifikat</span>
+                <button onclick="openModal('certificate')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+                    <span class="text-2xl mb-1">📜</span>
+                    <span class="font-bold text-xs sm:text-sm text-rose-900">Sertifikat</span>
                     <span class="text-[10px] text-rose-600">Bukti resmi pasangan</span>
                 </button>
             </div>
 
-            <!-- QUICK LOVE BUTTON -->
-            <button onclick="sendLovePulse()" class="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
-                <span>⚡</span>
-                <span id="btn-pulse-text">Kirim Denyut Cinta ke Pasangan</span>
+            <!-- QUICK LOVE & CONFETTI BLAST BUTTON -->
+            <button onclick="sendLovePulse()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+                <span>🎆</span>
+                <span id="btn-pulse-text">Rayakan Ultah Nadilla (Kembang Api!)</span>
             </button>
 
-            <div class="text-center pt-2">
-                <button onclick="switchPlayer()" class="text-xs text-rose-600 underline font-semibold">Ganti Player (Masuk sebagai <span id="current-player-label"></span>)</button>
+            <div class="text-center pt-1">
+                <button onclick="switchPlayer()" class="text-xs text-rose-700 underline font-semibold">Ganti Player (Masuk sebagai <span id="current-player-label"></span>)</button>
             </div>
 
         </div>
 
         <!-- FOOTER -->
-        <footer class="text-center py-4 text-xs text-rose-700 font-medium">
-            Made with 💖 for Nadilla & Imran
+        <footer class="text-center py-3 text-xs text-rose-800 font-semibold">
+            Made with 💖 by Imran for Nadilla's 17th Birthday
         </footer>
 
     </div>
 
     <!-- MODAL POPUP CONTAINER -->
-    <div id="modal-container" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border border-rose-300 max-h-[85vh] overflow-y-auto">
+    <div id="modal-container" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border border-rose-300 max-h-[85vh] overflow-y-auto pop-in">
             <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-100 text-rose-800 font-bold flex items-center justify-center hover:bg-rose-200">✕</button>
-            <div id="modal-content">
-                <!-- Konten Modal Dinamis -->
-            </div>
+            <div id="modal-content"></div>
         </div>
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
         let currentPlayer = localStorage.getItem('odyssey_player') || null;
+        let isMusicPlaying = false;
+        const bgMusic = document.getElementById('bg-music');
 
-        // Inisialisasi Floating Hearts
-        function createHearts() {
-            const bg = document.getElementById('heartBg');
-            for (let i = 0; i < 15; i++) {
-                const heart = document.createElement('div');
-                heart.classList.add('floating-heart');
-                heart.innerHTML = '❤️';
-                heart.style.left = Math.random() * 100 + 'vw';
-                heart.style.animationDuration = (6 + Math.random() * 6) + 's';
-                heart.style.animationDelay = (Math.random() * 5) + 's';
-                heart.style.fontSize = (12 + Math.random() * 20) + 'px';
-                bg.appendChild(heart);
+        // DAFTAR KATA-KATA INTERAKTIF SAAT TOMBOL DIPENCET BERULANG KALI
+        const magicWords = [
+            "🎂 Yaumul Milad, Nadilla sayang! Barakallah fii umrik, semoga Allah selalu menjaga setiap langkahmu di usia 17 tahun ini. 🤲❤️",
+            "🥳 Happy Sweet Seventeen cantikku! Resmi punya KTP nih sekarang, makin dewasa dan makin sabar menghadapi aku ya hehe. 😚",
+            "🌸 Terima kasih sudah lahir ke dunia pada 14 Desember 2009, dan terima kasih sudah hadir mewarnai hidupku sejak 15 Juli 2026. 💖",
+            "✨ Ingat pesan aku: jangan suka overthinking malam-malam! Kalau ada apa-apa cerita ke aku, aku selalu ada buat kamu. 🤗",
+            "🍰 Kue ulang tahunnya lagi meluncur ke tempatmu! Jangan lupa berdoa yang paling indah sebelum tiup lilinnya nanti ya sayang. 🕯️",
+            "👑 Di mataku, kamu selalu jadi perempuan paling cantik, paling manis, dan paling spesial. Sugeng ambal warsa, cah ayu! ❤️",
+            "🎯 Semoga semua cita-cita, sekolah, dan impian kamu di umur 17 tahun ini dimudahkan dan terkabul satu per satu. Aamiin! 🌟",
+            "💌 Jangan nakal-nakal nah, tetap jadi anak baik kebanggaan orang tua dan kesayangannya Muhammad Dede Imran. 😘",
+            "🌈 Kalau hari-harimu lagi capek, ingat kalau ada aku yang selalu bangga sama kamu dan siap dukung kamu kapan pun. 💪❤️",
+            "🥰 Senyum terus ya cantikku! Karena senyummu itu salah satu alasan terbesarku bahagia setiap hari. 😊✨",
+            "💑 Semoga kita terus sama-sama melewati ulang tahun-ulang tahun berikutnya, sampai tua nanti. Aamiin ya Rabbal Alamin! 💍",
+            "🎉 Sekali lagi: Happy Birthday & Yaumul Milad ke-17, Nadilla! I love you more than words can say! ❤️🎂🎆"
+        ];
+        let magicIndex = 0;
+
+        function nextMagicWord() {
+            const box = document.getElementById('magic-word-box');
+            const textEl = document.getElementById('magic-word-text');
+            const counterEl = document.getElementById('magic-word-counter');
+            const btnLabel = document.getElementById('magic-btn-label');
+
+            // Efek animasi ulang
+            box.classList.remove('pop-in');
+            void box.offsetWidth; // trigger reflow
+            box.classList.add('pop-in');
+
+            textEl.innerText = magicWords[magicIndex];
+            counterEl.innerText = `Pesan ${magicIndex + 1} / ${magicWords.length}`;
+            
+            magicIndex = (magicIndex + 1) % magicWords.length;
+            btnLabel.innerText = magicIndex === 0 ? "Ulangi Dari Awal 🔄" : "Pencet Lagi! (Kata Selanjutnya) ✨";
+
+            // Efek confetti kecil setiap kali klik
+            confetti({
+                particleCount: 35,
+                spread: 65,
+                origin: { y: 0.7 }
+            });
+        }
+
+        // Kontrol Musik Backsound
+        function playMusic() {
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                document.getElementById('music-icon').innerText = '🔊';
+            }).catch(() => {
+                isMusicPlaying = false;
+                document.getElementById('music-icon').innerText = '🔇';
+            });
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                document.getElementById('music-icon').innerText = '🔇';
+            } else {
+                playMusic();
             }
         }
-        createHearts();
+
+        // Inisialisasi Floating Hearts & Birthday Icons
+        function createFloatingElements() {
+            const bg = document.getElementById('heartBg');
+            const icons = ['❤️', '🎂', '✨', '🌸', '🎈', '💖', '🥳'];
+            for (let i = 0; i < 22; i++) {
+                const item = document.createElement('div');
+                item.classList.add('floating-item');
+                item.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.animationDuration = (6 + Math.random() * 7) + 's';
+                item.style.animationDelay = (Math.random() * 5) + 's';
+                item.style.fontSize = (14 + Math.random() * 18) + 'px';
+                bg.appendChild(item);
+            }
+        }
+        createFloatingElements();
 
         // Hitung Hari Jadian Otomatis (15 Juli 2026)
         function updateDaysCounter() {
             const startDate = new Date('2026-07-15T00:00:00');
             const today = new Date();
-            // Reset waktu untuk hitungan hari penuh
             const diffTime = today.setHours(0,0,0,0) - startDate.setHours(0,0,0,0);
             const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
             
@@ -196,7 +398,6 @@
             }
         }
 
-        // Cek Session saat Load
         window.onload = function() {
             updateDaysCounter();
             if (currentPlayer) {
@@ -207,8 +408,9 @@
         function selectPlayer(name) {
             currentPlayer = name;
             localStorage.setItem('odyssey_player', name);
+            playMusic(); // Otomatis nyalakan backsound sound.mp3 saat tombol diklik
             showGameDashboard();
-            confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            launchBirthdayConfetti();
         }
 
         function switchPlayer() {
@@ -226,15 +428,23 @@
             updateDaysCounter();
         }
 
-        // Quick Love Pulse Effect
+        function launchBirthdayConfetti() {
+            confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+            setTimeout(() => {
+                confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 } });
+            }, 350);
+        }
+
         function sendLovePulse() {
-            confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+            launchBirthdayConfetti();
+            if (!isMusicPlaying) playMusic();
             const btnText = document.getElementById('btn-pulse-text');
             const oldText = btnText.innerText;
-            btnText.innerText = "💖 Denyut Cinta Terkirim ke Pasangan! 💖";
+            btnText.innerText = "🎂 Happy Sweet 17th Nadilla Sayang! 🎉";
             setTimeout(() => {
                 btnText.innerText = oldText;
-            }, 2500);
+            }, 3000);
         }
 
         // Modal Handler
@@ -245,36 +455,36 @@
 
             if (type === 'quiz') {
                 content.innerHTML = `
-                    <h3 class="text-xl font-bold text-rose-900 mb-3 text-center">🎯 Kuis Sejoli Nadilla & Imran</h3>
-                    <p class="text-xs text-rose-700 mb-4 text-center">Uji seberapa sehati kalian berdua!</p>
-                    <div class="space-y-4">
-                        <div class="bg-rose-50 p-3 rounded-2xl border border-rose-100">
-                            <p class="text-xs font-bold text-rose-900 mb-2">1. Siapa yang paling sering ngambek tapi cepet luluh?</p>
-                            <button onclick="alert('Jawaban tersimpan! Kalian memang pasangan paling serasi! 🥰')" class="w-full py-2 bg-rose-500 text-white rounded-xl text-xs font-bold mb-1">Nadilla</button>
-                            <button onclick="alert('Jawaban tersimpan! Kalian memang pasangan paling serasi! 🥰')" class="w-full py-2 bg-pink-500 text-white rounded-xl text-xs font-bold">Imran</button>
+                    <h3 class="text-xl font-bold text-rose-900 mb-2 text-center">🎯 Kuis Spesial Ultah Nadilla</h3>
+                    <p class="text-xs text-rose-700 mb-4 text-center">Jawab pertanyaan manis ini ya!</p>
+                    <div class="space-y-3">
+                        <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-100">
+                            <p class="text-xs font-bold text-rose-900 mb-2.5">1. Hari ini Nadilla ulang tahun yang ke berapa dan siapa yang paling sayang sama Nadilla?</p>
+                            <button onclick="confetti(); alert('Benar banget! Selamat 17 tahun cantikku, Imran sayang banget sama Nadilla! 🥰❤️')" class="w-full py-2.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-bold mb-2 transition">Ke-17 Tahun & Pastinya Imran! 💖</button>
+                            <button onclick="confetti(); alert('Hehe iya dong, 17 tahun & Muhammad Dede Imran nomor satu! 😘')" class="w-full py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-bold transition">Sweet 17 & Dede Imran 👑</button>
                         </div>
                     </div>
                 `;
             } else if (type === 'love-note') {
                 content.innerHTML = `
-                    <h3 class="text-xl font-bold text-rose-900 mb-3 text-center">💌 Surat Cinta Harian</h3>
-                    <p class="text-xs text-rose-700 mb-3 text-center">Pesan spesial untuk ${currentPlayer === 'Nadilla' ? 'Imran' : 'Nadilla'}:</p>
-                    <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100 text-rose-900 text-sm italic leading-relaxed mb-4">
-                        "Terima kasih sudah berjalan bersama dalam lembaran baru kisah cinta kita sejak 15 Juli 2026. Semoga hari-hariku dan harimu selalu dipenuhi senyuman dan kebahagiaan."
+                    <h3 class="text-xl font-bold text-rose-900 mb-2 text-center">🤲 Doa Yaumul Milad</h3>
+                    <p class="text-xs text-rose-700 mb-3 text-center">Doa terbaik untuk Nadilla di usia 17 tahun:</p>
+                    <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100 text-rose-900 text-xs sm:text-sm italic leading-relaxed mb-4">
+                        "Yaumul Milad, Barakallah fii umrik Nadilla. Semoga di usia 17 tahun ini kamu selalu diberikan kesehatan, umur yang berkah, hati yang tenang, dijauhkan dari segala kesedihan, dan didekatkan dengan semua hal baik. Semoga cinta kita juga selalu dijaga sampai selamanya."
                     </div>
-                    <button onclick="closeModal()" class="w-full py-2.5 bg-rose-500 text-white font-bold rounded-xl text-sm">Tutup Surat</button>
+                    <button onclick="closeModal()" class="w-full py-2.5 bg-rose-500 text-white font-bold rounded-xl text-sm">Aamiin Ya Rabbal Alamin ❤️</button>
                 `;
             } else if (type === 'mission') {
                 content.innerHTML = `
-                    <h3 class="text-xl font-bold text-rose-900 mb-3 text-center">🌟 Misi Cinta Hari Ini</h3>
+                    <h3 class="text-xl font-bold text-rose-900 mb-3 text-center">🌟 Misi Spesial 14 Desember</h3>
                     <div class="space-y-3 text-xs text-rose-800">
                         <div class="p-3 bg-rose-50 rounded-2xl border border-rose-100">
-                            <p class="font-bold mb-1">✨ Tantangan Romantis:</p>
-                            <p>Kirimkan foto senyum tercantikmu hari ini ke WhatsApp pasanganmu sekarang juga!</p>
+                            <p class="font-bold mb-1">📸 Misi 1 - Selfie Ultah:</p>
+                            <p>Kirim foto selfie paling cantikmu hari ini (dan foto bareng kuenya pas sudah sampai!) ke WhatsApp Imran sekarang juga!</p>
                         </div>
                         <div class="p-3 bg-rose-50 rounded-2xl border border-rose-100">
-                            <p class="font-bold mb-1">✨ Kata Spesial:</p>
-                            <p>Katakan "Aku sayang kamu" sebelum tidur malam ini.</p>
+                            <p class="font-bold mb-1">✨ Misi 2 - Anti Overthinking:</p>
+                            <p>Hari ini dilarang sedih atau overthinking. Wajib senyum dan bahagia seharian penuh!</p>
                         </div>
                     </div>
                 `;
@@ -284,13 +494,13 @@
                 const diffDays = Math.floor((today.setHours(0,0,0,0) - startDate.setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
                 
                 content.innerHTML = `
-                    <div class="text-center border-4 border-rose-300 p-4 rounded-3xl bg-white/60">
-                        <span class="text-3xl">🏆</span>
-                        <h4 class="font-script text-3xl text-rose-600 font-bold mt-1">Sertifikat Cinta Sejati</h4>
+                    <div class="text-center border-4 border-rose-300 p-4 rounded-3xl bg-white/80">
+                        <span class="text-3xl">👑</span>
+                        <h4 class="font-script text-3xl text-rose-600 font-bold mt-1">Sertifikat Sweet 17th & Cinta</h4>
                         <p class="text-[10px] text-rose-700 uppercase tracking-widest mt-1">Diberikan secara resmi kepada:</p>
-                        <p class="text-base font-extrabold text-rose-900 my-1">Nadilla & Imran</p>
-                        <p class="text-xs text-rose-600 mb-3">Telah sah menjalin hubungan indah selama <span class="font-bold">${diffDays >= 0 ? diffDays : 0} hari</span> sejak 15 Juli 2026.</p>
-                        <div class="text-[10px] text-rose-500 italic border-t border-rose-200 pt-2">"Bersama mengukir cerita cinta abadi."</div>
+                        <p class="text-base font-extrabold text-rose-900 my-1">Nadilla (17th) & Imran</p>
+                        <p class="text-xs text-rose-600 mb-3">Merayakan ulang tahun ke-17 Nadilla pada 14 Desember 2026 & kebersamaan indah selama <span class="font-bold">${diffDays >= 0 ? diffDays : 0} hari</span>.</p>
+                        <div class="text-[10px] text-rose-500 italic border-t border-rose-200 pt-2">"Yaumul Milad & Happy Birthday, Cah Ayu!"</div>
                     </div>
                 `;
             }
