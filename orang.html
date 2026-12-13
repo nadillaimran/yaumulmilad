@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirim Ucapan Sweet 17th Nadilla</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sacramento&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(-45deg, #fff1f2, #ffe4e6, #fecdd3, #fbcfe8);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            min-height: 100vh;
+            color: #4c0519;
+            overflow-x: hidden;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .font-script {
+            font-family: 'Sacramento', cursive;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+        }
+        .pulse-glow {
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); transform: scale(1); }
+            50% { box-shadow: 0 0 30px rgba(244, 63, 94, 0.65); transform: scale(1.02); }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .sparkle-border {
+            position: relative;
+        }
+        .sparkle-border::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(45deg, #f43f5e, #ec4899, #f59e0b, #f43f5e);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 sm:p-6">
+
+    <div class="w-full max-w-md mx-auto flex flex-col flex-grow justify-between space-y-4">
+
+        <!-- HEADER -->
+        <header class="text-center py-2">
+            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/10 border border-rose-300/60 text-[11px] font-bold text-rose-700 tracking-wider uppercase mb-1">
+                🎂 Sweet 17th Nadilla • 14 Desember 2026
+            </div>
+            <h1 class="font-script text-5xl text-rose-600 font-bold drop-shadow-sm">Ucapan Buat Nadilla</h1>
+            <p class="text-xs text-rose-800 font-semibold">Tulis doa & ucapan terbaikmu — langsung terkirim ke halaman Nadilla!</p>
+        </header>
+
+        <!-- FORM PENGISIAN UCAPAN -->
+        <div class="glass sparkle-border rounded-3xl p-6 shadow-2xl pop-in">
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-rose-100">
+                <img src="nadilla.png" alt="Nadilla" class="w-14 h-14 rounded-full object-cover object-top border-2 border-rose-400 shadow">
+                <div>
+                    <h2 class="text-base font-extrabold text-rose-900">Kirim Ucapan Spesial</h2>
+                    <p class="text-[11px] text-rose-600">Setiap ucapan yang dikirim akan memunculkan notifikasi di layar Nadilla.</p>
+                </div>
+            </div>
+
+            <form onsubmit="submitWish(event)" class="space-y-3.5">
+                <div>
+                    <label for="sender-name" class="block text-xs font-bold text-rose-900 mb-1">Nama Kamu *</label>
+                    <input
+                        id="sender-name"
+                        type="text"
+                        required
+                        placeholder="Contoh: Kakak, Sahabat, Teman..."
+                        class="w-full py-3 px-4 rounded-2xl bg-white/95 border border-rose-200 focus:border-rose-500 focus:outline-none text-xs sm:text-sm font-medium text-rose-950"
+                    >
+                </div>
+
+                <div>
+                    <label for="sender-relation" class="block text-xs font-bold text-rose-900 mb-1">Status / Hubungan</label>
+                    <select
+                        id="sender-relation"
+                        class="w-full py-3 px-4 rounded-2xl bg-white/95 border border-rose-200 focus:border-rose-500 focus:outline-none text-xs sm:text-sm font-medium text-rose-950"
+                    >
+                        <option value="Sahabat">Sahabat 🌸</option>
+                        <option value="Keluarga">Keluarga 👨‍👩‍👧</option>
+                        <option value="Teman Sekolah">Teman Sekolah 🎓</option>
+                        <option value="Orang Spesial">Orang Spesial 💖</option>
+                        <option value="Kerabat / Kenalan">Kerabat / Kenalan ✨</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="wish-message" class="block text-xs font-bold text-rose-900 mb-1">Isi Ucapan & Doa *</label>
+                    <textarea
+                        id="wish-message"
+                        rows="4"
+                        required
+                        placeholder="Tulis ucapan Yaumul Milad / Happy Birthday & doa terbaik untuk Nadilla di usia 17 tahun..."
+                        class="w-full py-3 px-4 rounded-2xl bg-white/95 border border-rose-200 focus:border-rose-500 focus:outline-none text-xs sm:text-sm text-rose-950 leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <div id="wish-success" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-3 text-xs font-bold text-center">
+                    ✅ Ucapan berhasil dikirim & notifikasi sudah diteruskan ke halaman Nadilla!
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-5 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>💌</span>
+                    <span>Kirim Ucapan Sekarang</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- DAFTAR UCAPAN YANG SUDAH TERKIRIM -->
+        <div class="glass rounded-3xl p-4 shadow-lg border border-rose-200">
+            <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-extrabold text-rose-900 uppercase tracking-wider">📋 Ucapan Terkirim</h3>
+                <span id="sent-count" class="text-[11px] font-bold text-rose-600">0 Pesan</span>
+            </div>
+            <div id="sent-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs text-rose-800">
+                <p class="text-center text-rose-500 py-3">Belum ada ucapan yang terkirim.</p>
+            </div>
+        </div>
+
+        <!-- NAVIGASI KE INDEX.HTML -->
+        <footer class="text-center py-2 space-y-1">
+            <a href="index.html" class="inline-block text-xs font-bold text-rose-700 hover:text-rose-950 underline">
+                🔐 Masuk ke Halaman Nadilla (index.html)
+            </a>
+            <p class="text-[11px] text-rose-700 font-medium">Made with 💖 for Nadilla's 17th Birthday</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const WISHES_KEY = "nadilla_17th_wishes_v1";
+        const wishChannel = new BroadcastChannel("nadilla_17th_wish_channel");
+
+        function getWishes() {
+            try {
+                const raw = localStorage.getItem(WISHES_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveWishes(list) {
+            localStorage.setItem(WISHES_KEY, JSON.stringify(list));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatNowTime() {
+            const now = new Date();
+            return now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
+
+        function submitWish(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById("sender-name");
+            const relInput = document.getElementById("sender-relation");
+            const msgInput = document.getElementById("wish-message");
+            const successBox = document.getElementById("wish-success");
+
+            const sender = nameInput.value.trim();
+            const relation = relInput.value.trim();
+            const message = msgInput.value.trim();
+
+            if (!sender || !message) return;
+
+            const newWish = {
+                id: "wish_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                sender,
+                relation,
+                message,
+                time: formatNowTime()
+            };
+
+            const currentList = getWishes();
+            currentList.unshift(newWish);
+            saveWishes(currentList);
+
+            // Kirim sinyal notifikasi instan ke tab index.html
+            wishChannel.postMessage({ type: "NEW_WISH", wish: newWish });
+
+            msgInput.value = "";
+            successBox.classList.remove("hidden");
+            confetti({ particleCount: 55, spread: 70, origin: { y: 0.75 } });
+
+            renderSentList();
+
+            setTimeout(() => {
+                successBox.classList.add("hidden");
+            }, 4000);
+        }
+
+        function renderSentList() {
+            const list = getWishes();
+            const listEl = document.getElementById("sent-list");
+            const countEl = document.getElementById("sent-count");
+
+            if (countEl) countEl.innerText = `${list.length} Pesan`;
+            if (!listEl) return;
+
+            if (list.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-rose-500 py-3">Belum ada ucapan yang terkirim.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map((w) => `
+                <div class="bg-rose-50/90 border border-rose-100 rounded-2xl p-2.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-rose-900">
+                        <span>${escapeHtml(w.sender)} • <span class="text-rose-600">${escapeHtml(w.relation || '')}</span></span>
+                        <span class="text-[10px] text-rose-400">${escapeHtml(w.time || '')}</span>
+                    </div>
+                    <p class="text-xs text-rose-800 mt-1">"${escapeHtml(w.message)}"</p>
+                </div>
+            `).join('');
+        }
+
+        window.onload = renderSentList;
+    </script>
+</body>
+</html>
