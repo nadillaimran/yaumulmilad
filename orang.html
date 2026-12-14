@@ -92,9 +92,7 @@
 <body class="relative flex flex-col items-center justify-between min-h-screen p-4 sm:p-6">
 
     <!-- AUDIO BACKSOUND LOOP TERUS -->
-    <audio id="bg-music" loop autoplay preload="auto">
-        <source src="sound.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="bg-music" src="sound.mp3" loop autoplay playsinline preload="auto"></audio>
 
     <div class="w-full max-w-md mx-auto z-10 flex flex-col flex-grow justify-between">
         <header class="text-center py-3">
@@ -219,6 +217,7 @@
         const wishChannel = new BroadcastChannel("nadilla_17th_wish_channel");
         const bgMusic = document.getElementById('bg-music');
         bgMusic.loop = true;
+        bgMusic.volume = 1.0;
 
         const romanticQuotes = [
             "\"Seperti kupu-kupu yang menari lembut di bawah cahaya pagi, semoga setiap langkah Nadilla di usia ketujuh belas ini dipenuhi keindahan, kelembutan hati, dan cinta yang tak pernah pudar.\"",
@@ -228,17 +227,30 @@
 
         function ensureMusicPlaying() {
             bgMusic.loop = true;
+            bgMusic.muted = false;
+            bgMusic.volume = 1.0;
             if (bgMusic.paused) {
-                bgMusic.play().catch(() => {});
+                const promise = bgMusic.play();
+                if (promise && typeof promise.catch === "function") {
+                    promise.catch(() => {});
+                }
             }
         }
 
+        bgMusic.addEventListener("canplaythrough", ensureMusicPlaying);
         bgMusic.addEventListener("ended", () => {
             bgMusic.currentTime = 0;
             bgMusic.play().catch(() => {});
         });
 
-        document.addEventListener("click", ensureMusicPlaying, { once: false });
+        // Coba putar saat halaman dimuat dan pada interaksi awal apa pun
+        document.addEventListener("DOMContentLoaded", ensureMusicPlaying);
+        window.addEventListener("load", ensureMusicPlaying);
+        window.addEventListener("pageshow", ensureMusicPlaying);
+
+        ["click", "touchstart", "pointerdown", "keydown", "input"].forEach((evtName) => {
+            document.addEventListener(evtName, ensureMusicPlaying, { passive: true });
+        });
 
         function spawnButterflies() {
             const stage = document.getElementById('butterfly-stage');
@@ -324,6 +336,7 @@
         }
 
         function resetWishForm() {
+            ensureMusicPlaying();
             document.getElementById('sender-name').value = "";
             document.getElementById('sender-relation').value = "";
             document.getElementById('wish-message').value = "";
@@ -331,7 +344,7 @@
             document.getElementById('romantic-celebration-overlay').style.display = 'none';
         }
 
-        window.onload = ensureMusicPlaying;
+        ensureMusicPlaying();
     </script>
 </body>
 </html>
