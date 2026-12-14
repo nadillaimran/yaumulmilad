@@ -26,138 +26,251 @@
             font-family: 'Sacramento', cursive;
         }
         .glass {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.75);
-        }
-        .pulse-glow {
-            box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
-            animation: pulseGlow 2s infinite;
-        }
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(244, 63, 94, 0.35); transform: scale(1); }
-            50% { box-shadow: 0 0 30px rgba(244, 63, 94, 0.65); transform: scale(1.02); }
+            border: 1px solid rgba(255, 255, 255, 0.8);
         }
         .pop-in {
-            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            0% { opacity: 0; transform: scale(0.85) translateY(14px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
-        .sparkle-border {
-            position: relative;
+        .float-slow {
+            animation: floatSlow 3.4s ease-in-out infinite;
         }
-        .sparkle-border::before {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            border-radius: inherit;
-            padding: 2px;
-            background: linear-gradient(45deg, #f43f5e, #ec4899, #f59e0b, #f43f5e);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* ANIMASI KUPU-KUPU TERBANG */
+        .butterfly-stage {
+            position: fixed;
+            inset: 0;
             pointer-events: none;
+            overflow: hidden;
+            z-index: 60;
+        }
+        .butterfly-item {
+            position: absolute;
+            font-size: 26px;
+            filter: drop-shadow(0 4px 8px rgba(244, 63, 94, 0.25));
+            animation: butterflyFly var(--dur, 7s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        @keyframes butterflyFly {
+            0% {
+                left: var(--startX, 15%);
+                top: var(--startY, 85%);
+                transform: translate(0, 0) rotate(-15deg) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            40% {
+                transform: translate(35px, -120px) rotate(18deg) scale(1.08);
+            }
+            70% {
+                transform: translate(-30px, -260px) rotate(-14deg) scale(0.96);
+            }
+            90% {
+                opacity: 0.95;
+            }
+            100% {
+                left: var(--endX, 75%);
+                top: var(--endY, 10%);
+                transform: translate(15px, -380px) rotate(12deg) scale(1.05);
+                opacity: 0;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between p-4 sm:p-6">
+<body class="relative flex flex-col items-center justify-between min-h-screen p-4 sm:p-6">
 
-    <div class="w-full max-w-md mx-auto flex flex-col flex-grow justify-between space-y-4">
+    <!-- AUDIO BACKSOUND LOOP TERUS -->
+    <audio id="bg-music" loop autoplay preload="auto">
+        <source src="sound.mp3" type="audio/mpeg">
+    </audio>
 
-        <!-- HEADER -->
-        <header class="text-center py-2">
+    <div class="w-full max-w-md mx-auto z-10 flex flex-col flex-grow justify-between">
+        <header class="text-center py-3">
             <div class="inline-block px-3 py-1 rounded-full bg-rose-500/10 border border-rose-300/60 text-[11px] font-bold text-rose-700 tracking-wider uppercase mb-1">
-                🎂 Sweet 17th Nadilla • 14 Desember 2026
+                💌 Kirim Ucapan • Sweet 17th Nadilla
             </div>
-            <h1 class="font-script text-5xl text-rose-600 font-bold drop-shadow-sm">Ucapan Buat Nadilla</h1>
-            <p class="text-xs text-rose-800 font-semibold">Tulis doa & ucapan terbaikmu — langsung terkirim ke halaman Nadilla!</p>
+            <h1 class="font-script text-5xl text-rose-600 font-bold">Yaumul Milad, Nadilla</h1>
+            <p class="text-xs text-rose-800 font-semibold">Tulis doa & ucapan terbaikmu untuk Nadilla yang ke-17 🎉</p>
         </header>
 
-        <!-- FORM PENGISIAN UCAPAN -->
-        <div class="glass sparkle-border rounded-3xl p-6 shadow-2xl pop-in">
-            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-rose-100">
-                <img src="nadilla.png" alt="Nadilla" class="w-14 h-14 rounded-full object-cover object-top border-2 border-rose-400 shadow">
+        <main class="glass rounded-3xl p-6 shadow-2xl border border-rose-200 my-auto pop-in">
+            <form onsubmit="submitWish(event)" class="space-y-4">
                 <div>
-                    <h2 class="text-base font-extrabold text-rose-900">Kirim Ucapan Spesial</h2>
-                    <p class="text-[11px] text-rose-600">Setiap ucapan yang dikirim akan memunculkan notifikasi di layar Nadilla.</p>
-                </div>
-            </div>
-
-            <form onsubmit="submitWish(event)" class="space-y-3.5">
-                <div>
-                    <label for="sender-name" class="block text-xs font-bold text-rose-900 mb-1">Nama Kamu *</label>
+                    <label for="sender-name" class="block text-xs font-extrabold text-rose-900 mb-1">Nama Kamu</label>
                     <input
                         id="sender-name"
                         type="text"
                         required
-                        placeholder="Contoh: Kakak, Sahabat, Teman..."
-                        class="w-full py-3 px-4 rounded-2xl bg-white/95 border border-rose-200 focus:border-rose-500 focus:outline-none text-xs sm:text-sm font-medium text-rose-950"
+                        maxlength="50"
+                        placeholder="Contoh: Aisyah / Sahabat SMA"
+                        class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-rose-200 focus:border-rose-500 focus:outline-none text-sm text-rose-950"
                     >
                 </div>
 
                 <div>
-                    <label for="sender-relation" class="block text-xs font-bold text-rose-900 mb-1">Status / Hubungan</label>
-                    <select
+                    <label for="sender-relation" class="block text-xs font-extrabold text-rose-900 mb-1">Status / Hubungan (Opsional)</label>
+                    <input
                         id="sender-relation"
-                        class="w-full py-3 px-4 rounded-2xl bg-white/95 border border-rose-200 focus:border-rose-500 focus:outline-none text-xs sm:text-sm font-medium text-rose-950"
+                        type="text"
+                        maxlength="40"
+                        placeholder="Contoh: Teman Dekat, Sepupu, Partner"
+                        class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-rose-200 focus:border-rose-500 focus:outline-none text-sm text-rose-950"
                     >
-                        <option value="Sahabat">Sahabat 🌸</option>
-                        <option value="Keluarga">Keluarga 👨‍👩‍👧</option>
-                        <option value="Teman Sekolah">Teman Sekolah 🎓</option>
-                        <option value="Orang Spesial">Orang Spesial 💖</option>
-                        <option value="Kerabat / Kenalan">Kerabat / Kenalan ✨</option>
-                    </select>
                 </div>
 
                 <div>
-                    <label for="wish-message" class="block text-xs font-bold text-rose-900 mb-1">Isi Ucapan & Doa *</label>
+                    <label for="wish-message" class="block text-xs font-extrabold text-rose-900 mb-1">Ucapan & Doa untuk Nadilla</label>
                     <textarea
                         id="wish-message"
                         rows="4"
                         required
-                        placeholder="Tulis ucapan Yaumul Milad / Happy Birthday & doa terbaik untuk Nadilla di usia 17 tahun..."
-                        class="w-full py-3 px-4 rounded-2xl bg-white/95 border border-rose-200 focus:border-rose-500 focus:outline-none text-xs sm:text-sm text-rose-950 leading-relaxed"
+                        maxlength="400"
+                        placeholder="Tulis ucapan ulang tahun ke-17 yang manis untuk Nadilla..."
+                        class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-rose-200 focus:border-rose-500 focus:outline-none text-sm text-rose-950 resize-none"
                     ></textarea>
                 </div>
 
-                <div id="wish-success" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-3 text-xs font-bold text-center">
-                    ✅ Ucapan berhasil dikirim & notifikasi sudah diteruskan ke halaman Nadilla!
-                </div>
-
-                <button type="submit" class="w-full py-3.5 px-5 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center gap-2">
-                    <span>💌</span>
+                <button
+                    type="submit"
+                    class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2"
+                >
+                    <span>💖</span>
                     <span>Kirim Ucapan Sekarang</span>
                 </button>
             </form>
-        </div>
 
-        <!-- DAFTAR UCAPAN YANG SUDAH TERKIRIM -->
-        <div class="glass rounded-3xl p-4 shadow-lg border border-rose-200">
-            <div class="flex items-center justify-between mb-2.5">
-                <h3 class="text-xs font-extrabold text-rose-900 uppercase tracking-wider">📋 Ucapan Terkirim</h3>
-                <span id="sent-count" class="text-[11px] font-bold text-rose-600">0 Pesan</span>
+            <div class="mt-5 pt-4 border-t border-rose-200/80 text-center">
+                <a href="index.html" class="text-xs font-bold text-rose-700 hover:text-rose-900 underline">
+                    ← Kembali ke Halaman Utama
+                </a>
             </div>
-            <div id="sent-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs text-rose-800">
-                <p class="text-center text-rose-500 py-3">Belum ada ucapan yang terkirim.</p>
-            </div>
-        </div>
+        </main>
 
-        <!-- NAVIGASI KE INDEX.HTML -->
-        <footer class="text-center py-2 space-y-1">
-            <a href="index.html" class="inline-block text-xs font-bold text-rose-700 hover:text-rose-950 underline">
-                🔐 Masuk ke Halaman Nadilla (index.html)
-            </a>
-            <p class="text-[11px] text-rose-700 font-medium">Made with 💖 for Nadilla's 17th Birthday</p>
+        <footer class="text-center py-3 text-xs text-rose-800 font-semibold">
+            Made with 💖 for Nadilla's 17th Birthday
         </footer>
+    </div>
 
+    <!-- OVERLAY SETELAH KIRIM UCAPAN: FOTO NADILLA DI TENGAH + KUPU-KUPU TERBANG + KATA ROMANTIS -->
+    <div id="romantic-celebration-overlay" style="display: none;" class="fixed inset-0 z-50 bg-rose-950/55 backdrop-blur-sm items-center justify-center p-4">
+        <div id="butterfly-stage" class="butterfly-stage"></div>
+
+        <div class="glass relative z-[65] w-full max-w-sm rounded-3xl p-6 shadow-2xl border-2 border-rose-300 text-center pop-in">
+            <div class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase tracking-wider mb-3">
+                🦋 Ucapan Terkirim • Sweet 17th Nadilla 🦋
+            </div>
+
+            <!-- FOTO NADILLA DI TENGAH -->
+            <div class="relative w-36 h-36 sm:w-40 sm:h-40 mx-auto mb-4 float-slow">
+                <img
+                    src="nadilla.png"
+                    alt="Nadilla"
+                    class="w-full h-full object-cover object-top rounded-full border-4 border-rose-400 shadow-xl"
+                >
+                <span class="absolute -top-1 -right-1 text-2xl bg-white rounded-full p-1 shadow">🦋</span>
+                <span class="absolute -bottom-1 -left-1 text-2xl bg-white rounded-full p-1 shadow">💖</span>
+            </div>
+
+            <h2 class="font-script text-4xl sm:text-5xl text-rose-600 font-bold mb-1">Terima Kasih, Orang Baik</h2>
+            <p id="sent-from-badge" class="text-xs font-bold text-rose-800 mb-3"></p>
+
+            <!-- KATA-KATA ROMANTIS -->
+            <div class="bg-gradient-to-br from-rose-50 to-pink-50 rounded-2xl p-4 border border-rose-200 text-xs sm:text-sm text-rose-950 leading-relaxed space-y-2 mb-4 shadow-inner">
+                <p id="romantic-quote-text" class="italic font-medium">
+                    "Seperti kupu-kupu yang menari lembut di bawah cahaya pagi, semoga setiap langkah Nadilla di usia ketujuh belas ini dipenuhi keindahan, kelembutan hati, dan cinta yang tak pernah pudar."
+                </p>
+                <p class="text-[11px] font-bold text-rose-600 pt-1 border-t border-rose-200/80">
+                    ✨ Yaumul Milad & Happy Sweet 17th, Nadilla ❤️
+                </p>
+            </div>
+
+            <div class="space-y-2">
+                <button
+                    type="button"
+                    onclick="resetWishForm()"
+                    class="w-full py-2.5 px-4 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-xl text-xs shadow transition"
+                >
+                    ✍️ Kirim Ucapan Lagi
+                </button>
+                <a
+                    href="index.html"
+                    class="block w-full py-2.5 px-4 bg-white hover:bg-rose-50 text-rose-800 font-bold rounded-xl text-xs border border-rose-200 transition"
+                >
+                    ← Kembali ke Halaman Utama
+                </a>
+            </div>
+        </div>
     </div>
 
     <script>
         const WISHES_KEY = "nadilla_17th_wishes_v1";
         const wishChannel = new BroadcastChannel("nadilla_17th_wish_channel");
+        const bgMusic = document.getElementById('bg-music');
+        bgMusic.loop = true;
+
+        const romanticQuotes = [
+            "\"Seperti kupu-kupu yang menari lembut di bawah cahaya pagi, semoga setiap langkah Nadilla di usia ketujuh belas ini dipenuhi keindahan, kelembutan hati, dan cinta yang tak pernah pudar.\"",
+            "\"Di usia ke-17 ini, semoga senyum Nadilla selalu menjadi tempat pulang yang paling hangat—penuh ketenangan, kebahagiaan, dan doa-doa indah yang mengiringi setiap harinya.\"",
+            "\"Selamat menapaki usia dewasa pertama, Nadilla. Semoga hari-harimu selalu mekar seperti bunga di musim semi dan ditemani cinta yang tulus selamanya.\""
+        ];
+
+        function ensureMusicPlaying() {
+            bgMusic.loop = true;
+            if (bgMusic.paused) {
+                bgMusic.play().catch(() => {});
+            }
+        }
+
+        bgMusic.addEventListener("ended", () => {
+            bgMusic.currentTime = 0;
+            bgMusic.play().catch(() => {});
+        });
+
+        document.addEventListener("click", ensureMusicPlaying, { once: false });
+
+        function spawnButterflies() {
+            const stage = document.getElementById('butterfly-stage');
+            if (!stage) return;
+            stage.innerHTML = "";
+
+            const butterflies = ['🦋', '🦋', '🌸', '🦋', '✨', '🦋', '💖', '🦋'];
+            const count = 16;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'butterfly-item';
+                el.innerText = butterflies[i % butterflies.length];
+
+                const startX = (5 + Math.random() * 85).toFixed(1) + '%';
+                const startY = (65 + Math.random() * 30).toFixed(1) + '%';
+                const endX = (5 + Math.random() * 85).toFixed(1) + '%';
+                const endY = (5 + Math.random() * 25).toFixed(1) + '%';
+                const dur = (5.5 + Math.random() * 4.5).toFixed(2) + 's';
+                const delay = (Math.random() * 2.2).toFixed(2) + 's';
+
+                el.style.setProperty('--startX', startX);
+                el.style.setProperty('--startY', startY);
+                el.style.setProperty('--endX', endX);
+                el.style.setProperty('--endY', endY);
+                el.style.setProperty('--dur', dur);
+                el.style.setProperty('--delay', delay);
+                el.style.fontSize = (22 + Math.floor(Math.random() * 14)) + 'px';
+
+                stage.appendChild(el);
+            }
+        }
 
         function getWishes() {
             try {
@@ -169,85 +282,56 @@
             }
         }
 
-        function saveWishes(list) {
-            localStorage.setItem(WISHES_KEY, JSON.stringify(list));
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function formatNowTime() {
-            const now = new Date();
-            return now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        }
-
         function submitWish(event) {
             event.preventDefault();
-            const nameInput = document.getElementById("sender-name");
-            const relInput = document.getElementById("sender-relation");
-            const msgInput = document.getElementById("wish-message");
-            const successBox = document.getElementById("wish-success");
+            ensureMusicPlaying();
 
-            const sender = nameInput.value.trim();
-            const relation = relInput.value.trim();
-            const message = msgInput.value.trim();
+            const senderInput = document.getElementById('sender-name');
+            const relationInput = document.getElementById('sender-relation');
+            const messageInput = document.getElementById('wish-message');
+
+            const sender = senderInput.value.trim();
+            const relation = relationInput.value.trim();
+            const message = messageInput.value.trim();
 
             if (!sender || !message) return;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
             const newWish = {
                 id: "wish_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
                 sender,
                 relation,
                 message,
-                time: formatNowTime()
+                time: timeStr
             };
 
-            const currentList = getWishes();
-            currentList.unshift(newWish);
-            saveWishes(currentList);
-
-            // Kirim sinyal notifikasi instan ke tab index.html
+            const currentWishes = getWishes();
+            currentWishes.unshift(newWish);
+            localStorage.setItem(WISHES_KEY, JSON.stringify(currentWishes));
             wishChannel.postMessage({ type: "NEW_WISH", wish: newWish });
 
-            msgInput.value = "";
-            successBox.classList.remove("hidden");
-            confetti({ particleCount: 55, spread: 70, origin: { y: 0.75 } });
+            const quoteEl = document.getElementById('romantic-quote-text');
+            const badgeEl = document.getElementById('sent-from-badge');
+            quoteEl.innerText = romanticQuotes[Math.floor(Math.random() * romanticQuotes.length)];
+            badgeEl.innerText = `Ucapan dari ${sender}${relation ? ` (${relation})` : ''} sudah sampai ke Nadilla!`;
 
-            renderSentList();
-
-            setTimeout(() => {
-                successBox.classList.add("hidden");
-            }, 4000);
+            const overlay = document.getElementById('romantic-celebration-overlay');
+            overlay.style.display = 'flex';
+            spawnButterflies();
+            confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 } });
         }
 
-        function renderSentList() {
-            const list = getWishes();
-            const listEl = document.getElementById("sent-list");
-            const countEl = document.getElementById("sent-count");
-
-            if (countEl) countEl.innerText = `${list.length} Pesan`;
-            if (!listEl) return;
-
-            if (list.length === 0) {
-                listEl.innerHTML = `<p class="text-center text-rose-500 py-3">Belum ada ucapan yang terkirim.</p>`;
-                return;
-            }
-
-            listEl.innerHTML = list.map((w) => `
-                <div class="bg-rose-50/90 border border-rose-100 rounded-2xl p-2.5">
-                    <div class="flex items-center justify-between text-[11px] font-bold text-rose-900">
-                        <span>${escapeHtml(w.sender)} • <span class="text-rose-600">${escapeHtml(w.relation || '')}</span></span>
-                        <span class="text-[10px] text-rose-400">${escapeHtml(w.time || '')}</span>
-                    </div>
-                    <p class="text-xs text-rose-800 mt-1">"${escapeHtml(w.message)}"</p>
-                </div>
-            `).join('');
+        function resetWishForm() {
+            document.getElementById('sender-name').value = "";
+            document.getElementById('sender-relation').value = "";
+            document.getElementById('wish-message').value = "";
+            document.getElementById('butterfly-stage').innerHTML = "";
+            document.getElementById('romantic-celebration-overlay').style.display = 'none';
         }
 
-        window.onload = renderSentList;
+        window.onload = ensureMusicPlaying;
     </script>
 </body>
 </html>
