@@ -301,35 +301,24 @@
                 </div>
             </div>
 
-            <!-- MENU FITUR GAME & KENANGAN -->
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="openModal('quiz')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
-                    <span class="text-2xl mb-1">🎯</span>
-                    <span class="font-bold text-xs sm:text-sm text-rose-900">Kuis Sejoli</span>
-                    <span class="text-[10px] text-rose-600">Seberapa jauh kenal?</span>
-                </button>
-                <button onclick="openModal('love-note')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+            <!-- MENU FITUR KENANGAN -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <button onclick="openModal('love-note')" class="glass hover:bg-white p-3 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
                     <span class="text-2xl mb-1">💌</span>
-                    <span class="font-bold text-xs sm:text-sm text-rose-900">Doa Milad</span>
-                    <span class="text-[10px] text-rose-600">Harapan untuk Nadilla</span>
+                    <span class="font-bold text-xs text-rose-900">Doa Milad</span>
+                    <span class="text-[10px] text-rose-600 leading-tight">Harapan Nadilla</span>
                 </button>
-                <button onclick="openModal('mission')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+                <button onclick="openModal('mission')" class="glass hover:bg-white p-3 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
                     <span class="text-2xl mb-1">🌟</span>
-                    <span class="font-bold text-xs sm:text-sm text-rose-900">Misi Ultah</span>
-                    <span class="text-[10px] text-rose-600">Tantangan hari ini</span>
+                    <span class="font-bold text-xs text-rose-900">Misi Ultah</span>
+                    <span class="text-[10px] text-rose-600 leading-tight">Tantangan hari ini</span>
                 </button>
-                <button onclick="openModal('certificate')" class="glass hover:bg-white p-3.5 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
+                <button onclick="openModal('certificate')" class="glass hover:bg-white p-3 rounded-2xl shadow-md border border-rose-100 text-center transition transform active:scale-95 flex flex-col items-center">
                     <span class="text-2xl mb-1">📜</span>
-                    <span class="font-bold text-xs sm:text-sm text-rose-900">Sertifikat</span>
-                    <span class="text-[10px] text-rose-600">Bukti resmi pasangan</span>
+                    <span class="font-bold text-xs text-rose-900">Sertifikat</span>
+                    <span class="text-[10px] text-rose-600 leading-tight">Bukti pasangan</span>
                 </button>
             </div>
-
-            <!-- TOMBOL RAYAKAN ULANG TAHUN (KEMBANG API BERHAMBURAN + SOUND EFFECT) -->
-            <button id="btn-celebrate" onclick="triggerFireworksCelebration()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 via-pink-600 to-rose-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold rounded-2xl shadow-lg pulse-glow transition transform active:scale-95 flex items-center justify-center space-x-2">
-                <span>🎆</span>
-                <span id="btn-pulse-text">Rayakan Ulang Tahun</span>
-            </button>
 
             <div class="text-center pt-1">
                 <button onclick="logoutNadilla()" class="text-xs text-rose-700 underline font-semibold">Kunci Kembali Halaman (Logout)</button>
@@ -362,7 +351,6 @@
         let isAuthenticated = sessionStorage.getItem(AUTH_KEY) === "true";
         let knownWishIds = new Set();
         let lastRenderedSignature = null;
-        let audioCtx = null;
         const bgMusic = document.getElementById('bg-music');
         bgMusic.loop = true;
 
@@ -382,7 +370,6 @@
         ];
         let magicIndex = 0;
 
-        // PASTIKAN BACKSOUND TERUS MENYALA LOOP
         function ensureMusicPlaying() {
             bgMusic.loop = true;
             if (bgMusic.paused) {
@@ -390,7 +377,6 @@
             }
         }
 
-        // Jaga agar backsound tetap menyala saat selesai atau ada klik pertama di halaman
         bgMusic.addEventListener("ended", () => {
             bgMusic.currentTime = 0;
             bgMusic.play().catch(() => {});
@@ -399,145 +385,6 @@
         document.addEventListener("click", () => {
             ensureMusicPlaying();
         }, { once: false });
-
-        // EFEK SUARA KEMBANG API BERHAMBURAN (WEB AUDIO API)
-        function getAudioContext() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-            return audioCtx;
-        }
-
-        function playSingleFireworkSound(delaySec = 0) {
-            const ctx = getAudioContext();
-            if (!ctx) return;
-
-            const startTime = ctx.currentTime + delaySec;
-
-            const duration = 0.75;
-            const bufferSize = Math.floor(ctx.sampleRate * duration);
-            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const output = noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                output[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
-            }
-
-            const whiteNoise = ctx.createBufferSource();
-            whiteNoise.buffer = noiseBuffer;
-
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(900 + Math.random() * 700, startTime);
-            filter.frequency.exponentialRampToValueAtTime(160, startTime + duration);
-            filter.Q.value = 1.1;
-
-            const boomGain = ctx.createGain();
-            boomGain.gain.setValueAtTime(0.001, startTime);
-            boomGain.gain.linearRampToValueAtTime(0.45, startTime + 0.02);
-            boomGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-            whiteNoise.connect(filter);
-            filter.connect(boomGain);
-            boomGain.connect(ctx.destination);
-            whiteNoise.start(startTime);
-            whiteNoise.stop(startTime + duration);
-
-            const sparkleCount = 12;
-            for (let s = 0; s < sparkleCount; s++) {
-                const sTime = startTime + 0.08 + Math.random() * 0.55;
-                const osc = ctx.createOscillator();
-                const sGain = ctx.createGain();
-                osc.type = s % 2 === 0 ? 'sine' : 'triangle';
-                const baseFreq = 1400 + Math.random() * 2600;
-                osc.frequency.setValueAtTime(baseFreq, sTime);
-                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, sTime + 0.09);
-
-                sGain.gain.setValueAtTime(0.001, sTime);
-                sGain.gain.linearRampToValueAtTime(0.09, sTime + 0.01);
-                sGain.gain.exponentialRampToValueAtTime(0.0008, sTime + 0.09);
-
-                osc.connect(sGain);
-                sGain.connect(ctx.destination);
-                osc.start(sTime);
-                osc.stop(sTime + 0.1);
-            }
-        }
-
-        function playFireworksBarrageSound() {
-            playSingleFireworkSound(0);
-            playSingleFireworkSound(0.22);
-            playSingleFireworkSound(0.48);
-            playSingleFireworkSound(0.78);
-            playSingleFireworkSound(1.12);
-        }
-
-        function launchHeavyFireworks() {
-            const colors = ['#f43f5e', '#ec4899', '#f59e0b', '#fbbf24', '#a855f7', '#38bdf8', '#ffffff'];
-
-            confetti({
-                particleCount: 120,
-                spread: 110,
-                startVelocity: 55,
-                origin: { x: 0.5, y: 0.55 },
-                colors
-            });
-            confetti({
-                particleCount: 85,
-                angle: 60,
-                spread: 75,
-                startVelocity: 50,
-                origin: { x: 0.05, y: 0.65 },
-                colors
-            });
-            confetti({
-                particleCount: 85,
-                angle: 120,
-                spread: 75,
-                startVelocity: 50,
-                origin: { x: 0.95, y: 0.65 },
-                colors
-            });
-
-            const burstTimes = [220, 480, 780, 1120, 1450];
-            burstTimes.forEach((ms) => {
-                setTimeout(() => {
-                    confetti({
-                        particleCount: 70,
-                        spread: 360,
-                        ticks: 90,
-                        gravity: 0.85,
-                        decay: 0.92,
-                        startVelocity: 38,
-                        origin: {
-                            x: 0.15 + Math.random() * 0.7,
-                            y: 0.15 + Math.random() * 0.55
-                        },
-                        colors
-                    });
-                }, ms);
-            });
-        }
-
-        function triggerFireworksCelebration() {
-            ensureMusicPlaying();
-            playFireworksBarrageSound();
-            launchHeavyFireworks();
-
-            const btnText = document.getElementById('btn-pulse-text');
-            if (btnText) {
-                const prev = btnText.innerText;
-                btnText.innerText = "🎆 Happy Sweet 17th Nadilla! 🎉";
-                setTimeout(() => {
-                    btnText.innerText = prev;
-                }, 2200);
-            }
-        }
 
         function handleLogin(event) {
             event.preventDefault();
@@ -548,11 +395,9 @@
                 errEl.classList.add('hidden');
                 isAuthenticated = true;
                 sessionStorage.setItem(AUTH_KEY, "true");
-                getAudioContext();
                 ensureMusicPlaying();
                 showDashboard();
-                launchHeavyFireworks();
-                playFireworksBarrageSound();
+                confetti({ particleCount: 95, spread: 85, origin: { y: 0.6 } });
             } else {
                 errEl.classList.remove('hidden');
                 inputEl.value = "";
@@ -780,19 +625,7 @@
             const content = document.getElementById('modal-content');
             container.style.display = 'flex';
 
-            if (type === 'quiz') {
-                content.innerHTML = `
-                    <h3 class="text-xl font-bold text-rose-900 mb-2 text-center">🎯 Kuis Spesial Ultah Nadilla</h3>
-                    <p class="text-xs text-rose-700 mb-4 text-center">Jawab pertanyaan manis ini ya!</p>
-                    <div class="space-y-3">
-                        <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-100">
-                            <p class="text-xs font-bold text-rose-900 mb-2.5">1. Hari ini Nadilla ulang tahun yang ke berapa dan siapa yang paling sayang sama Nadilla?</p>
-                            <button onclick="confetti(); alert('Benar banget! Selamat 17 tahun cantikku, Imran sayang banget sama Nadilla! 🥰❤️')" class="w-full py-2.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-bold mb-2 transition">Ke-17 Tahun & Pastinya Imran! 💖</button>
-                            <button onclick="confetti(); alert('Hehe iya dong, 17 tahun & Muhammad Dede Imran nomor satu! 😘')" class="w-full py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-bold transition">Sweet 17 & Dede Imran 👑</button>
-                        </div>
-                    </div>
-                `;
-            } else if (type === 'love-note') {
+            if (type === 'love-note') {
                 content.innerHTML = `
                     <h3 class="text-xl font-bold text-rose-900 mb-2 text-center">🤲 Doa Yaumul Milad</h3>
                     <p class="text-xs text-rose-700 mb-3 text-center">Doa terbaik untuk Nadilla di usia 17 tahun:</p>
